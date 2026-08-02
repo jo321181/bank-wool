@@ -1,0 +1,405 @@
+{
+  "updated_at": "2026-07-30 09:00",
+  "bank_count": 10,
+  "offer_count": 25,
+  "offers": [
+    {
+      "bank": "农业银行",
+      "title": "天天返现（2026年7月）笔笔随机返",
+      "content": "获赠券后，单笔满18元线上消费（掌银/微信/支付宝/京东/美团/拼多多等）享随机金额刷卡金，每人每天最多1次。",
+      "condition": "受邀约主卡持卡人，每月中旬赠送券，券有效期内使用",
+      "convenience": 4,
+      "value": 4,
+      "source": "https://www.abchina.com/cn/CreditCard/Special0ffers/All/ttfx20260622.htm",
+      "date": "2026-07",
+      "tags": [
+        "返现",
+        "日常消费",
+        "刷卡金"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "农业银行",
+      "title": "月月返现·积分加速（7月）",
+      "content": "报名后达标享月月返现+积分加速，报名券限80万份先到先得。",
+      "condition": "农行掌银APP报名，主卡持卡人（部分联名卡不参与）",
+      "convenience": 3,
+      "value": 4,
+      "source": "https://www.abchina.com/cn/PersonalServices/ABCPromotion/National/yyfxqy20260706.htm",
+      "date": "2026-07-01至07-31",
+      "tags": [
+        "返现",
+        "积分",
+        "报名"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "交通银行",
+      "title": "最红星期五 直通场 周五5%返",
+      "content": "每周五9点至24点，超市/加油等场景享刷卡金返还（经典5%折扣机制），贯穿全年。",
+      "condition": "交通银行信用卡持卡人，周五指定场景消费",
+      "convenience": 4,
+      "value": 5,
+      "source": "https://creditcard.bankcomm.com/content/activity/reddest.html",
+      "date": "2026-07-01至12-25",
+      "tags": [
+        "返现",
+        "周五",
+        "加油",
+        "超市"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "工商银行",
+      "title": "爱购全球 境外消费最高10%返",
+      "content": "持工行银联/Visa/万事达卡在全球精选线上线下商户消费，随机最高10%返现；境外基础消费另享最高2%笔笔返现。",
+      "condition": "工行信用卡持卡人，境外/跨境消费",
+      "convenience": 3,
+      "value": 5,
+      "source": "https://baijiahao.baidu.com/s?id=1871857075007504613",
+      "date": "即日起至2027-03-31",
+      "tags": [
+        "返现",
+        "境外",
+        "跨境"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "工商银行",
+      "title": "海南免税联名卡 8%返现+满减",
+      "content": "海南免税购物消费享8%返现（每月上限500元），可叠加免税店满3000减300。",
+      "condition": "工行海南免税联名卡，海南免税场景",
+      "convenience": 3,
+      "value": 5,
+      "source": "https://k.sina.com.cn/article_7879776557_1d5abd92d06801b8bu.html",
+      "date": "2026-07",
+      "tags": [
+        "返现",
+        "免税",
+        "满减"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "招商银行",
+      "title": "周三5折饭票 + 日常随机立减",
+      "content": "掌上生活APP领周三5折券（火锅/西餐/奶茶），日常随机立减10-50元、笔笔抽红包。",
+      "condition": "掌上生活APP→美食领券/买单，每月每商户限1次",
+      "convenience": 5,
+      "value": 4,
+      "source": "https://k.sina.com.cn/article_7879922977_1d5ae152101901ejn8.html",
+      "date": "2026-07",
+      "tags": [
+        "餐饮",
+        "满减",
+        "周三",
+        "立减"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "招商银行",
+      "title": "自由人生白金 新户首刷礼",
+      "content": "2026/7/1-12/31新户核卡，主卡核发当月+次两月消费达标，掌上生活领首刷礼。",
+      "condition": "招行信用卡新户主卡，消费达标免年费",
+      "convenience": 3,
+      "value": 3,
+      "source": "https://market.cmbchina.com/MPage/online/241030163521870/zyb/index.html",
+      "date": "2026-07-01至12-31",
+      "tags": [
+        "新户礼",
+        "白金卡"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "中信银行",
+      "title": "15%返现 2400元活动续期",
+      "content": "2026下半年中信玩法：部分卡种境外/指定消费享高额返现（约15%），年度返现上限2400元。",
+      "condition": "指定中信信用卡，达标消费",
+      "convenience": 3,
+      "value": 5,
+      "source": "https://post.smzdm.com/p/a5rn9xdl/",
+      "date": "2026下半年",
+      "tags": [
+        "返现",
+        "高返",
+        "境外"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "中信银行",
+      "title": "美团联名卡 18积分领新户礼",
+      "content": "核卡90天内激活新户，用18积分领取微信/支付宝立减权益（2个权益）。",
+      "condition": "中信美团联名无界卡新户，核卡90天内激活",
+      "convenience": 4,
+      "value": 3,
+      "source": "https://creditcard.ecitic.com/h5/shenqing/240205/index.html",
+      "date": "2026-07-02起",
+      "tags": [
+        "新户礼",
+        "积分",
+        "立减"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "中信银行",
+      "title": "悦卡 5:1兑里程 + 7月加赠50%",
+      "content": "悦卡资产达标后里程兑换低至5:1，七月加赠活动已上线（动卡空间APP）。",
+      "condition": "中信悦卡，需资产达标（理财/存款）",
+      "convenience": 2,
+      "value": 5,
+      "source": "https://post.smzdm.com/p/a5rn9xdl/",
+      "date": "2026-07",
+      "tags": [
+        "积分",
+        "里程",
+        "加赠"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "建设银行",
+      "title": "龙卡账单分期 贴息+返现双重礼",
+      "content": "7/1-9/30云闪付跳转建行H5办账单分期，金额达标按期还款享返现：单笔满5000元起。",
+      "condition": "龙卡信用卡持卡人（62开头），云闪付办分期",
+      "convenience": 3,
+      "value": 3,
+      "source": "https://mp.weixin.qq.com/s?__biz=MzA4NTI1ODUyOA==&mid=2665838014&idx=3",
+      "date": "2026-07-01至09-30",
+      "tags": [
+        "分期",
+        "返现"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "建设银行",
+      "title": "微信绑龙卡 指定商户满额立减",
+      "content": "7/15-12/31微信绑定建行龙卡信用卡，指定商户/渠道实付满额享优惠立减。",
+      "condition": "龙卡持卡人，微信绑定本人账户，指定商户",
+      "convenience": 4,
+      "value": 3,
+      "source": "https://mp.weixin.qq.com/s?__biz=MjM5MTg5NzIwMQ==&mid=2650877494&idx=1",
+      "date": "2026-07-15至12-31",
+      "tags": [
+        "满减",
+        "微信",
+        "立减"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "建设银行",
+      "title": "支付宝消费满万送龙积分",
+      "content": "建行信用卡支付宝消费满1万得1万龙积分，累计满2万再得2万龙积分（需手动）。",
+      "condition": "建行信用卡支付宝消费，需手动参与",
+      "convenience": 3,
+      "value": 3,
+      "source": "https://post.smzdm.com/p/awwpgoeg",
+      "date": "2026-07-14",
+      "tags": [
+        "积分",
+        "支付宝"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "平安银行",
+      "title": "悦享白金AI版 新户万里通积分礼",
+      "content": "7/17-9/30核卡新户，核卡次月底前云闪付完成3笔单笔满88元消费，领智谱清言VIP季卡或5万万里通积分。",
+      "condition": "平安悦享白金AI版新户，云闪付3笔满88元",
+      "convenience": 4,
+      "value": 4,
+      "source": "https://weibo.com/1886461330/R9JwzspT3",
+      "date": "2026-07-17至09-30",
+      "tags": [
+        "新户礼",
+        "积分",
+        "AI"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "平安银行",
+      "title": "积分当钱花 多平台抵扣",
+      "content": "积分已打通支付宝/京东/美团/抖音/携程，单笔最高抵10元；每日首笔满8元网络消费得领奖机会赢至高1000积分。",
+      "condition": "平安信用卡，指定平台消费抵扣",
+      "convenience": 5,
+      "value": 4,
+      "source": "https://baijiahao.baidu.com/s?id=1837619462610990449",
+      "date": "2026暑期",
+      "tags": [
+        "积分",
+        "抵扣",
+        "日常消费"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "中国银行",
+      "title": "新户快捷支付 领100元微信立减金",
+      "content": "7/1-9/30新户核卡当月+次月，微信/支付宝/京东等任一渠道一笔满50元快捷支付，次月有机会领100元微信立减金券包，每月限2万名额。",
+      "condition": "中行信用卡新户，一笔满50元快捷支付",
+      "convenience": 4,
+      "value": 5,
+      "source": "https://apply.mcard.boc.cn/apply/mobile/ENfuUz",
+      "date": "2026-07-01至09-30",
+      "tags": [
+        "新户礼",
+        "立减",
+        "高价值"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "中国银行",
+      "title": "白金卡 月月消费达标领30元礼",
+      "content": "7/1-8/31白金及以上卡，每自然月3笔每笔满199元，次月20日起有机会领30元自选礼品，每月限1次。",
+      "condition": "中行白金及以上信用卡，月3笔满199元",
+      "convenience": 3,
+      "value": 3,
+      "source": "https://post.m.smzdm.com/p/ak846e0k/",
+      "date": "2026-07-01至08-31",
+      "tags": [
+        "白金卡",
+        "达标礼"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "中国银行",
+      "title": "万事达Apple Pay绑卡 境外返消费金",
+      "content": "7/1-12/31万事达标识中行卡Apple Pay绑卡，境外及港澳门台经万事达网络消费返消费金。",
+      "condition": "中行万事达信用卡，Apple Pay绑卡，境外消费",
+      "convenience": 3,
+      "value": 4,
+      "source": "https://mp.weixin.qq.com/s?__biz=MzA3OTIyODQzMA==&mid=2652681737&idx=5",
+      "date": "2026-07-01至12-31",
+      "tags": [
+        "返现",
+        "境外",
+        "Apple Pay"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "广发银行",
+      "title": "超级广发日 周五5折",
+      "content": "周五5折覆盖霸王茶姬/奈雪/百果园/肯德基/麦当劳等上万家门店；特邀客户品质餐厅5折、100元购200元代金券。",
+      "condition": "广发信用卡，周五指定餐饮门店",
+      "convenience": 4,
+      "value": 5,
+      "source": "https://www.cqnews.net/web/content_1531600146197139456.html",
+      "date": "2026暑期",
+      "tags": [
+        "餐饮",
+        "周五",
+        "5折",
+        "高价值"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "广发银行",
+      "title": "发现精彩APP 暑期出游专区",
+      "content": "上线周末出游活动，覆盖厦门/武汉/桂林等度假酒店，联合途牛等平台提供分期优惠。",
+      "condition": "发现精彩APP，指定旅游平台",
+      "convenience": 4,
+      "value": 3,
+      "source": "https://cj.sina.com.cn/articles/view/7879848955/1d5acf3fb0680393w6",
+      "date": "2026-07",
+      "tags": [
+        "旅游",
+        "分期",
+        "酒店"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "浦发银行",
+      "title": "万事达无价世界卡 报名返现",
+      "content": "7/1-9/30万事达无价世界卡主卡，指定路径报名后使用该卡消费享返现权益。",
+      "condition": "浦发万事达无价世界卡主卡，需报名",
+      "convenience": 3,
+      "value": 3,
+      "source": "https://ccc.spdb.com.cn/miniSite/1707/92af698/tk1.shtml",
+      "date": "2026-07-01至09-30",
+      "tags": [
+        "返现",
+        "报名",
+        "万事达"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "浦发银行",
+      "title": "Visa超凡白金 境外取现手续费返还",
+      "content": "7/1-9/30 Visa超凡白金卡主卡，境外经Visa网络取现返还手续费。",
+      "condition": "浦发Visa超凡白金卡主卡，境外取现",
+      "convenience": 2,
+      "value": 2,
+      "source": "https://ccc.spdb.com.cn/miniSite/2287/e7ef881/tk3.shtml",
+      "date": "2026-07-01至09-30",
+      "tags": [
+        "境外",
+        "手续费返还"
+      ],
+      "region": "全国"
+    },
+    {
+      "bank": "工商银行",
+      "title": "爱购中山 周末单笔最高立减50元",
+      "content": "中山工行周末活动，单笔最高立减50元；爱购轻食每日满15元随机立减。",
+      "condition": "工行信用卡，中山地区指定商户",
+      "convenience": 4,
+      "value": 4,
+      "source": "https://mp.weixin.qq.com/s?__biz=MzA3NjE4NzQ1MQ==",
+      "date": "2026-07",
+      "tags": [
+        "满减",
+        "区域",
+        "周末"
+      ],
+      "region": "广东中山"
+    },
+    {
+      "bank": "建设银行",
+      "title": "惠游中华 哏都天津 指定商户满额立减",
+      "content": "7/15-12/31微信绑建行龙卡，天津指定商户/渠道实付满额享优惠立减。",
+      "condition": "建行龙卡持卡人，微信绑定，天津指定商户",
+      "convenience": 4,
+      "value": 3,
+      "source": "https://mp.weixin.qq.com/s?__biz=MjM5MTg5NzIwMQ==",
+      "date": "2026-07-15至12-31",
+      "tags": [
+        "满减",
+        "区域",
+        "天津"
+      ],
+      "region": "天津"
+    },
+    {
+      "bank": "交通银行",
+      "title": "最红星期五 地方商超专场（区域）",
+      "content": "部分城市交行联合本地商超周五额外满减，力度高于全国基础场。",
+      "condition": "交行信用卡，指定城市指定商超",
+      "convenience": 4,
+      "value": 4,
+      "source": "https://creditcard.bankcomm.com/content/activity/reddest.html",
+      "date": "2026-07",
+      "tags": [
+        "返现",
+        "区域",
+        "周五"
+      ],
+      "region": "多城市"
+    }
+  ]
+}

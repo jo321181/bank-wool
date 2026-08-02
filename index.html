@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>每日银行羊毛</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="title-row">
+    <h1>每日银行羊毛</h1>
+    <span id="updated" class="updated"></span>
+  </div>
+  <p class="sub">各大银行信用卡真实优惠 · 按「划算 + 方便」排序</p>
+  <div id="memberbar" class="memberbar"></div>
+
+  <div id="actmodal" class="modal" hidden>
+    <div class="modal-box">
+      <h3>解锁会员 · 9.9元</h3>
+      <p class="modal-sub">输入激活码，解锁区域活动 + 抢券提醒 + 去广告</p>
+      <input id="actcode" type="text" placeholder="BW-XXXX-XXXX" autocomplete="off">
+      <button id="actbtn" class="actbtn">激活</button>
+      <div id="actmsg" class="actmsg"></div>
+      <a class="buy" href="xianyu.html" target="_blank" rel="noopener">还没购买？点此去闲鱼 9.9元开通 ↗</a>
+      <button id="actclose" class="actclose">关闭</button>
+    </div>
+  </div>
+  <div class="filters">
+    <input id="search" type="search" placeholder="搜银行 / 优惠 / 标签" autocomplete="off">
+    <div class="filter-row">
+      <select id="region" class="region-sel"><option value="全国">全国通用</option></select>
+      <div id="tagbar" class="tagbar"></div>
+    </div>
+  </div>
+  <div class="sortbar">
+    <button class="sort active" data-sort="score">智能排序</button>
+    <button class="sort" data-sort="value">最划算</button>
+    <button class="sort" data-sort="convenience">最方便</button>
+  </div>
+</header>
+
+<main id="list" class="list"></main>
+
+<div id="empty" class="empty" hidden>暂无数据，点右下角「刷新」抓取今日优惠。</div>
+
+<button id="refresh" class="refresh" title="重新抓取今日优惠">↻ 刷新今日</button>
+
+<footer class="foot">
+  <span id="stat"></span>
+  <span class="hint">数据来自公开网络检索，以银行官方为准</span>
+</footer>
+
+<script src="activate.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
