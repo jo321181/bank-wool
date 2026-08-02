@@ -9,6 +9,13 @@ body{background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,"PingFang
 h1{font-size:21px;font-weight:800;letter-spacing:.5px}
 .updated{font-size:11px;color:var(--sub)}
 .sub{font-size:12px;color:var(--sub);margin-top:2px}
+.action-row{display:flex;gap:8px;margin-top:10px}
+.action-btn{flex:1;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 6px;font-size:13px;font-weight:600}
+.action-btn:active{background:rgba(255,90,60,.15);border-color:var(--acc)}
+.install-steps{text-align:left;font-size:13px;color:#cfd3da;line-height:1.7;margin:10px 0}
+.install-steps b{color:var(--acc)}
+.install-steps .step{padding:6px 0;border-bottom:1px dashed var(--line)}
+.install-steps .step:last-child{border-bottom:none}
 .memberbar{margin-top:10px;font-size:12px}
 .memberbar .mb{color:var(--sub)}
 .memberbar .mb.on{color:var(--green)}
