@@ -68,19 +68,62 @@ function render(){
     tagbar.appendChild(b);
   });
 
-  // 区域选择（包含全国所有省份，而非仅数据中出现的）
+  // 区域选择（全国省份 + 主要地级市，按省分组）
   const regionSel = document.getElementById("region");
-  const ALL_PROVINCES = ["北京","天津","上海","重庆","河北","山西","辽宁","吉林","黑龙江","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","海南","四川","贵州","云南","陕西","甘肃","青海","内蒙古","广西","西藏","宁夏","新疆"];
+  const PROVINCE_CITIES = {
+    "北京": ["北京"],
+    "天津": ["天津"],
+    "上海": ["上海"],
+    "重庆": ["重庆"],
+    "广东": ["广州","深圳","东莞","佛山","珠海","中山","惠州","汕头","江门","湛江","茂名","肇庆"],
+    "浙江": ["杭州","宁波","温州","绍兴","嘉兴","湖州","金华","台州","衢州","丽水","舟山"],
+    "江苏": ["南京","苏州","无锡","常州","南通","徐州","扬州","泰州","盐城","淮安","连云港","宿迁","镇江"],
+    "山东": ["济南","青岛","烟台","潍坊","临沂","淄博","威海","济宁","泰安","日照","聊城","德州"],
+    "河南": ["郑州","洛阳","开封","新乡","南阳","信阳","许昌","平顶山","安阳","焦作","商丘","周口"],
+    "四川": ["成都","绵阳","德阳","南充","宜宾","泸州","乐山","自贡","内江","遂宁"],
+    "湖北": ["武汉","宜昌","襄阳","荆州","黄冈","十堰","孝感","荆门","鄂州","黄石"],
+    "湖南": ["长沙","株洲","湘潭","衡阳","岳阳","常德","郴州","益阳","永州","怀化"],
+    "河北": ["石家庄","唐山","保定","廊坊","邯郸","秦皇岛","张家口","承德","沧州","衡水","邢台"],
+    "福建": ["福州","厦门","泉州","漳州","莆田","宁德","龙岩","三明","南平"],
+    "安徽": ["合肥","芜湖","蚌埠","安庆","黄山","马鞍山","阜阳","宿州","滁州","六安"],
+    "江西": ["南昌","赣州","九江","上饶","宜春","吉安","抚州","萍乡","新余","鹰潭"],
+    "辽宁": ["沈阳","大连","鞍山","抚顺","锦州","营口","丹东","盘锦","本溪","铁岭"],
+    "陕西": ["西安","宝鸡","咸阳","渭南","汉中","延安","榆林","安康","商洛"],
+    "山西": ["太原","大同","临汾","运城","长治","晋城","忻州","吕梁","阳泉","朔州"],
+    "云南": ["昆明","大理","丽江","曲靖","红河","玉溪","楚雄","文山","普洱","保山"],
+    "广西": ["南宁","柳州","桂林","北海","玉林","梧州","钦州","贵港","百色","河池"],
+    "贵州": ["贵阳","遵义","六盘水","安顺","毕节","铜仁","凯里","都匀","兴义"],
+    "黑龙江": ["哈尔滨","齐齐哈尔","大庆","牡丹江","佳木斯","绥化","黑河","鸡西","鹤岗"],
+    "吉林": ["长春","吉林","延边","四平","通化","白山","松原","白城","辽源"],
+    "甘肃": ["兰州","天水","酒泉","庆阳","武威","张掖","定西","平凉","陇南"],
+    "海南": ["海口","三亚","三沙","儋州"],
+    "内蒙古": ["呼和浩特","包头","鄂尔多斯","赤峰","通辽","呼伦贝尔","巴彦淖尔","乌兰察布"],
+    "新疆": ["乌鲁木齐","喀什","伊犁","昌吉","阿克苏","和田","哈密","石河子"],
+    "西藏": ["拉萨","日喀则","昌都","林芝","山南","那曲"],
+    "宁夏": ["银川","石嘴山","吴忠","固原","中卫"],
+    "青海": ["西宁","海东","海西","玉树","果洛"]
+  };
   if (regionSel && regionSel.options.length <= 1){
+    // 数据中已有的区域（如"上海市""广东省"）
     const dataRegions = new Set(DATA.offers.map(o => o.region).filter(Boolean).filter(r => r !== "全国"));
-    // 合并：数据中出现的区域 + 所有省份（去重）
     const merged = ["全国"];
     const seen = new Set(["全国"]);
-    // 先放数据中的区域（可能有市级）
+    // 先放数据中的区域
     [...dataRegions].sort().forEach(r => { if (!seen.has(r)){ merged.push(r); seen.add(r); } });
-    // 再放所有省份
-    ALL_PROVINCES.forEach(p => { if (!seen.has(p)){ merged.push(p); seen.add(p); } });
-    merged.forEach(r => { const op = document.createElement("option"); op.value = r; op.textContent = r; regionSel.appendChild(op); });
+    // 用optgroup按省分组，放入省份和城市
+    Object.keys(PROVINCE_CITIES).forEach(prov => {
+      const group = document.createElement("optgroup");
+      group.label = prov;
+      // 省份本身
+      if (!seen.has(prov)){ const op = document.createElement("option"); op.value = prov; op.textContent = prov; group.appendChild(op); seen.add(prov); }
+      // 省下辖城市
+      PROVINCE_CITIES[prov].forEach(city => {
+        if (!seen.has(city)){ const op = document.createElement("option"); op.value = city; op.textContent = city; group.appendChild(op); seen.add(city); }
+      });
+      regionSel.appendChild(group);
+    });
+    // 如果数据中的区域还没加入（可能不在PROVINCE_CITIES里），追加到末尾
+    [...dataRegions].sort().forEach(r => { if (!seen.has(r)){ const op = document.createElement("option"); op.value = r; op.textContent = r; regionSel.appendChild(op); seen.add(r); } });
     regionSel.value = region;
   }
 
@@ -145,16 +188,22 @@ function render(){
 function esc(s){ return String(s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 // 区域包含判断：a="浙江省" b="杭州市" → true（杭州属浙江）
+// 也处理 a="河南省" b="郑州" → true
 function regionIncludes(a, b){
   if (!a || !b || a === b) return a === b;
   const clean = s => s.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔|地区/g, "");
   const ca = clean(a), cb = clean(b);
-  // 省匹配市：如 浙江 包含 杭州（需省名映射，这里用简单包含）
+  // 直接包含关系（如"广东"包含"广州"？不是，用映射表更准确）
+  // 用 CITY_TO_PROVINCE 查表：如果城市b属于省份a
+  if (CITY_TO_PROVINCE[cb] && CITY_TO_PROVINCE[cb] === ca) return true;
+  if (CITY_TO_PROVINCE[ca] && CITY_TO_PROVINCE[ca] === cb) return true;
+  // 反向：a是城市，b是省份
+  // 省份名直接包含城市名（不太可能，跳过）
+  // 兼容旧逻辑：省名包含
   const provCities = {
     "浙江":["杭州","宁波","温州","绍兴","嘉兴","湖州","金华","台州","衢州","丽水","舟山"],
     "广东":["广州","深圳","东莞","佛山","珠海","中山","惠州","汕头","江门","湛江","茂名","肇庆"],
-    "上海":["上海"],
-    "北京":["北京"],
+    "上海":["上海"],"北京":["北京"],"重庆":["重庆"],"天津":["天津"],
     "江苏":["南京","苏州","无锡","常州","南通","徐州","扬州","泰州","盐城","淮安","连云港","宿迁","镇江"],
     "四川":["成都","绵阳","德阳","南充","宜宾","泸州","乐山"],
     "湖北":["武汉","宜昌","襄阳","荆州","黄冈"],
@@ -167,8 +216,6 @@ function regionIncludes(a, b){
     "陕西":["西安","宝鸡","咸阳","渭南"],
     "安徽":["合肥","芜湖","蚌埠","安庆","黄山"],
     "江西":["南昌","赣州","九江","上饶","宜春"],
-    "重庆":["重庆"],
-    "天津":["天津"],
     "云南":["昆明","大理","丽江","曲靖"],
     "广西":["南宁","柳州","桂林","北海"],
     "山西":["太原","大同","临汾","运城"],
@@ -220,7 +267,7 @@ setupLocate();
 setupInstall();
 setupCards();
 
-// 定位功能（以IP定位为主，无需GPS授权，手机浏览器最可靠）
+// 定位功能（以IP定位为主，定位到地级市级别）
 function setupLocate(){
   const btn = document.getElementById("locate");
   btn.onclick = () => {
@@ -239,7 +286,38 @@ function setupLocate(){
   };
 }
 
-// 逆地理编码（用开放接口，无需key）
+// 城市→省份映射表（用于城市定位后匹配省级数据）
+const CITY_TO_PROVINCE = {
+  "广州":"广东","深圳":"广东","东莞":"广东","佛山":"广东","珠海":"广东","中山":"广东","惠州":"广东","汕头":"广东","江门":"广东","湛江":"广东","茂名":"广东","肇庆":"广东",
+  "杭州":"浙江","宁波":"浙江","温州":"浙江","绍兴":"浙江","嘉兴":"浙江","湖州":"浙江","金华":"浙江","台州":"浙江","衢州":"浙江","丽水":"浙江","舟山":"浙江",
+  "南京":"江苏","苏州":"江苏","无锡":"江苏","常州":"江苏","南通":"江苏","徐州":"江苏","扬州":"江苏","泰州":"江苏","盐城":"江苏","淮安":"江苏","连云港":"江苏","宿迁":"江苏","镇江":"江苏",
+  "济南":"山东","青岛":"山东","烟台":"山东","潍坊":"山东","临沂":"山东","淄博":"山东","威海":"山东","济宁":"山东","泰安":"山东","日照":"山东","聊城":"山东","德州":"山东",
+  "郑州":"河南","洛阳":"河南","开封":"河南","新乡":"河南","南阳":"河南","信阳":"河南","许昌":"河南","平顶山":"河南","安阳":"河南","焦作":"河南","商丘":"河南","周口":"河南",
+  "成都":"四川","绵阳":"四川","德阳":"四川","南充":"四川","宜宾":"四川","泸州":"四川","乐山":"四川","自贡":"四川","内江":"四川","遂宁":"四川",
+  "武汉":"湖北","宜昌":"湖北","襄阳":"湖北","荆州":"湖北","黄冈":"湖北","十堰":"湖北","孝感":"湖北","荆门":"湖北","鄂州":"湖北","黄石":"湖北",
+  "长沙":"湖南","株洲":"湖南","湘潭":"湖南","衡阳":"湖南","岳阳":"湖南","常德":"湖南","郴州":"湖南","益阳":"湖南","永州":"湖南","怀化":"湖南",
+  "石家庄":"河北","唐山":"河北","保定":"河北","廊坊":"河北","邯郸":"河北","秦皇岛":"河北","张家口":"河北","承德":"河北","沧州":"河北","衡水":"河北","邢台":"河北",
+  "福州":"福建","厦门":"福建","泉州":"福建","漳州":"福建","莆田":"福建","宁德":"福建","龙岩":"福建","三明":"福建","南平":"福建",
+  "合肥":"安徽","芜湖":"安徽","蚌埠":"安徽","安庆":"安徽","黄山":"安徽","马鞍山":"安徽","阜阳":"安徽","宿州":"安徽","滁州":"安徽","六安":"安徽",
+  "南昌":"江西","赣州":"江西","九江":"江西","上饶":"江西","宜春":"江西","吉安":"江西","抚州":"江西","萍乡":"江西","新余":"江西","鹰潭":"江西",
+  "沈阳":"辽宁","大连":"辽宁","鞍山":"辽宁","抚顺":"辽宁","锦州":"辽宁","营口":"辽宁","丹东":"辽宁","盘锦":"辽宁","本溪":"辽宁","铁岭":"辽宁",
+  "西安":"陕西","宝鸡":"陕西","咸阳":"陕西","渭南":"陕西","汉中":"陕西","延安":"陕西","榆林":"陕西","安康":"陕西","商洛":"陕西",
+  "太原":"山西","大同":"山西","临汾":"山西","运城":"山西","长治":"山西","晋城":"山西","忻州":"山西","吕梁":"山西","阳泉":"山西","朔州":"山西",
+  "昆明":"云南","大理":"云南","丽江":"云南","曲靖":"云南","红河":"云南","玉溪":"云南","楚雄":"云南","文山":"云南","普洱":"云南","保山":"云南",
+  "南宁":"广西","柳州":"广西","桂林":"广西","北海":"广西","玉林":"广西","梧州":"广西","钦州":"广西","贵港":"广西","百色":"广西","河池":"广西",
+  "贵阳":"贵州","遵义":"贵州","六盘水":"贵州","安顺":"贵州","毕节":"贵州","铜仁":"贵州","凯里":"贵州","都匀":"贵州","兴义":"贵州",
+  "哈尔滨":"黑龙江","齐齐哈尔":"黑龙江","大庆":"黑龙江","牡丹江":"黑龙江","佳木斯":"黑龙江","绥化":"黑龙江","黑河":"黑龙江","鸡西":"黑龙江","鹤岗":"黑龙江",
+  "长春":"吉林","吉林":"吉林","延边":"吉林","四平":"吉林","通化":"吉林","白山":"吉林","松原":"吉林","白城":"吉林","辽源":"吉林",
+  "兰州":"甘肃","天水":"甘肃","酒泉":"甘肃","庆阳":"甘肃","武威":"甘肃","张掖":"甘肃","定西":"甘肃","平凉":"甘肃","陇南":"甘肃",
+  "海口":"海南","三亚":"海南","三沙":"海南","儋州":"海南",
+  "呼和浩特":"内蒙古","包头":"内蒙古","鄂尔多斯":"内蒙古","赤峰":"内蒙古","通辽":"内蒙古","呼伦贝尔":"内蒙古","巴彦淖尔":"内蒙古","乌兰察布":"内蒙古",
+  "乌鲁木齐":"新疆","喀什":"新疆","伊犁":"新疆","昌吉":"新疆","阿克苏":"新疆","和田":"新疆","哈密":"新疆","石河子":"新疆",
+  "拉萨":"西藏","日喀则":"西藏","昌都":"西藏","林芝":"西藏","山南":"西藏","那曲":"西藏",
+  "银川":"宁夏","石嘴山":"宁夏","吴忠":"宁夏","固原":"宁夏","中卫":"宁夏",
+  "西宁":"青海","海东":"青海","海西":"青海","玉树":"青海","果洛":"青海"
+};
+
+// 逆地理编码（OpenStreetMap，免费无需key，支持中文返回）
 function reverseGeo({lat, lng}){
   return fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=zh`)
     .then(r => r.json())
@@ -247,9 +325,24 @@ function reverseGeo({lat, lng}){
       const addr = d.address || {};
       const city = addr.city || addr.town || addr.county || "";
       const prov = addr.state || addr.province || "";
-      return matchRegion(city) || matchRegion(prov) || null;
+      // 优先返回城市（去掉"市"字后匹配下拉框）
+      if (city){
+        const shortCity = city.replace(/市$/,"");
+        if (cityInList(shortCity)) return shortCity;
+      }
+      if (prov){
+        const shortProv = prov.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔/g,"");
+        if (cityInList(shortProv)) return shortProv;
+      }
+      return null;
     })
     .catch(() => null);
+}
+
+// 检查城市是否在下拉框列表中
+function cityInList(name){
+  if (!regionSel) return false;
+  return [...regionSel.options].some(o => o.value === name);
 }
 
 // IP定位（太平洋网络接口，免费无需key，国内可靠，返回GBK）
@@ -262,17 +355,31 @@ function ipLocate(){
       const text = new TextDecoder("gbk").decode(buf);
       const d = JSON.parse(text);
       if (d && !d.err && (d.pro || d.city)){
-        const prov = d.pro || "";
-        const city = d.city || "";
-        const matched = matchRegion(city) || matchRegion(prov);
-        if (matched){
-          setRegion(matched);
-        } else if (prov){
+        const prov = d.pro || "";  // 如"河南省"
+        const city = d.city || ""; // 如"郑州市"
+        // 1. 优先用城市（去掉"市"后缀匹配）
+        if (city){
+          const shortCity = city.replace(/市$/,"");
+          if (cityInList(shortCity)){ setRegion(shortCity); return; }
+        }
+        // 2. 城市不在列表但能通过映射找到省份 → 用城市（匹配数据时靠regionIncludes匹配省份）
+        if (city){
+          const shortCity = city.replace(/市$/,"");
+          const mappedProv = CITY_TO_PROVINCE[shortCity];
+          if (mappedProv){ setRegion(shortCity); return; }
+        }
+        // 3. 用省份
+        if (prov){
+          const shortProv = prov.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔/g, "");
+          if (cityInList(shortProv)){ setRegion(shortProv); return; }
+        }
+        // 4. 都不匹配但省份有效 → 仍然设为省份
+        if (prov){
           const shortProv = prov.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔/g, "");
           setRegion(shortProv);
-        } else {
-          ipLocateBackup();
+          return;
         }
+        ipLocateBackup();
       } else {
         ipLocateBackup();
       }
@@ -280,24 +387,52 @@ function ipLocate(){
     .catch(() => ipLocateBackup());
 }
 
-// IP定位备用（ipinfo.io，国际接口，返回英文省份需翻译）
+// IP定位备用（ipinfo.io，返回英文城市+省份）
 function ipLocateBackup(){
   fetch("https://ipinfo.io/json")
     .then(r => r.json())
     .then(d => {
-      if (d && d.region){
-        const enToCn = {
+      if (d && (d.city || d.region)){
+        const enToCnCity = {
           "Beijing":"北京","Shanghai":"上海","Tianjin":"天津","Chongqing":"重庆",
-          "Guangdong":"广东","Zhejiang":"浙江","Jiangsu":"江苏","Shandong":"山东",
-          "Sichuan":"四川","Hubei":"湖北","Hunan":"湖南","Henan":"河南","Hebei":"河北",
-          "Fujian":"福建","Anhui":"安徽","Jiangxi":"江西","Liaoning":"辽宁","Jilin":"吉林",
-          "Heilongjiang":"黑龙江","Shanxi":"山西","Shaanxi":"陕西","Yunnan":"云南",
-          "Guizhou":"贵州","Gansu":"甘肃","Hainan":"海南","Qinghai":"青海",
-          "Guangxi":"广西","Inner Mongolia":"内蒙古","Ningxia":"宁夏","Xinjiang":"新疆","Tibet":"西藏"
+          "Guangzhou":"广州","Shenzhen":"深圳","Dongguan":"东莞","Foshan":"佛山","Zhuhai":"珠海",
+          "Hangzhou":"杭州","Ningbo":"宁波","Wenzhou":"温州",
+          "Nanjing":"南京","Suzhou":"苏州","Wuxi":"无锡",
+          "Jinan":"济南","Qingdao":"青岛","Yantai":"烟台",
+          "Zhengzhou":"郑州","Luoyang":"洛阳","Kaifeng":"开封",
+          "Wuhan":"武汉","Yichang":"宜昌","Xiangyang":"襄阳",
+          "Changsha":"长沙","Zhuzhou":"株洲","Xiangtan":"湘潭",
+          "Chengdu":"成都","Mianyang":"绵阳","Deyang":"德阳",
+          "Shijiazhuang":"石家庄","Tangshan":"唐山","Baoding":"保定",
+          "Fuzhou":"福州","Xiamen":"厦门","Quanzhou":"泉州",
+          "Hefei":"合肥","Wuhu":"芜湖",
+          "Nanchang":"南昌","Ganzhou":"赣州","Jiujiang":"九江",
+          "Shenyang":"沈阳","Dalian":"大连","Anshan":"鞍山",
+          "Xian":"西安","Baoji":"宝鸡","Xianyang":"咸阳",
+          "Taiyuan":"太原","Datong":"大同",
+          "Kunming":"昆明","Dali":"大理",
+          "Nanning":"南宁","Liuzhou":"柳州","Guilin":"桂林",
+          "Guiyang":"贵阳","Zunyi":"遵义",
+          "Harbin":"哈尔滨","Qiqihar":"齐齐哈尔","Daqing":"大庆",
+          "Changchun":"长春","Jilin":"吉林",
+          "Lanzhou":"兰州","Tianshui":"天水",
+          "Haikou":"海口","Sanya":"三亚",
+          "Hohhot":"呼和浩特","Baotou":"包头",
+          "Urumqi":"乌鲁木齐","Kashgar":"喀什",
+          "Lhasa":"拉萨","Rikaze":"日喀则",
+          "Yinchuan":"银川","Shizuishan":"石嘴山",
+          "Xining":"西宁","Haidong":"海东"
         };
-        const cn = enToCn[d.region] || enToCn[d.city] || "";
-        if (cn) setRegion(cn);
-        else showRegionPicker();
+        const cnCity = enToCnCity[d.city] || "";
+        const cnRegion = enToCnCity[d.region] || "";
+        // 优先城市
+        if (cnCity && (cityInList(cnCity) || CITY_TO_PROVINCE[cnCity])){
+          setRegion(cnCity);
+        } else if (cnRegion){
+          setRegion(cnRegion);
+        } else {
+          showRegionPicker();
+        }
       } else {
         showRegionPicker();
       }
