@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>每日银行羊毛</title>
 <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff5a3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="银行羊毛">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -84,5 +89,15 @@
 
 <script src="activate.js"></script>
 <script src="app.js"></script>
+<script>
+// 注册 Service Worker（PWA一键安装必需）
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").then(() => {
+      console.log("SW registered");
+    }).catch(err => console.log("SW failed:", err));
+  });
+}
+</script>
 </body>
 </html>

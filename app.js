@@ -345,100 +345,95 @@ function cityInList(name){
   return [...regionSel.options].some(o => o.value === name);
 }
 
-// IP定位（太平洋网络接口，免费无需key，国内可靠，返回GBK）
+// IP定位（ipinfo.io 为主，支持CORS；pconline 为辅）
 function ipLocate(){
   const btn = document.getElementById("locate");
   if (btn) btn.textContent = "📍 IP定位中…";
-  fetch("https://whois.pconline.com.cn/ipJson.jsp?json=true")
-    .then(r => r.arrayBuffer())
-    .then(buf => {
-      const text = new TextDecoder("gbk").decode(buf);
-      const d = JSON.parse(text);
-      if (d && !d.err && (d.pro || d.city)){
-        const prov = d.pro || "";  // 如"河南省"
-        const city = d.city || ""; // 如"郑州市"
-        // 1. 优先用城市（去掉"市"后缀匹配）
-        if (city){
-          const shortCity = city.replace(/市$/,"");
-          if (cityInList(shortCity)){ setRegion(shortCity); return; }
-        }
-        // 2. 城市不在列表但能通过映射找到省份 → 用城市（匹配数据时靠regionIncludes匹配省份）
-        if (city){
-          const shortCity = city.replace(/市$/,"");
-          const mappedProv = CITY_TO_PROVINCE[shortCity];
-          if (mappedProv){ setRegion(shortCity); return; }
-        }
-        // 3. 用省份
-        if (prov){
-          const shortProv = prov.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔/g, "");
-          if (cityInList(shortProv)){ setRegion(shortProv); return; }
-        }
-        // 4. 都不匹配但省份有效 → 仍然设为省份
-        if (prov){
-          const shortProv = prov.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔/g, "");
-          setRegion(shortProv);
-          return;
-        }
-        ipLocateBackup();
-      } else {
-        ipLocateBackup();
-      }
-    })
-    .catch(() => ipLocateBackup());
-}
-
-// IP定位备用（ipinfo.io，返回英文城市+省份）
-function ipLocateBackup(){
+  // 主力：ipinfo.io（支持CORS，HTTPS，返回英文城市+省份）
   fetch("https://ipinfo.io/json")
     .then(r => r.json())
     .then(d => {
       if (d && (d.city || d.region)){
-        const enToCnCity = {
-          "Beijing":"北京","Shanghai":"上海","Tianjin":"天津","Chongqing":"重庆",
-          "Guangzhou":"广州","Shenzhen":"深圳","Dongguan":"东莞","Foshan":"佛山","Zhuhai":"珠海",
-          "Hangzhou":"杭州","Ningbo":"宁波","Wenzhou":"温州",
-          "Nanjing":"南京","Suzhou":"苏州","Wuxi":"无锡",
-          "Jinan":"济南","Qingdao":"青岛","Yantai":"烟台",
-          "Zhengzhou":"郑州","Luoyang":"洛阳","Kaifeng":"开封",
-          "Wuhan":"武汉","Yichang":"宜昌","Xiangyang":"襄阳",
-          "Changsha":"长沙","Zhuzhou":"株洲","Xiangtan":"湘潭",
-          "Chengdu":"成都","Mianyang":"绵阳","Deyang":"德阳",
-          "Shijiazhuang":"石家庄","Tangshan":"唐山","Baoding":"保定",
-          "Fuzhou":"福州","Xiamen":"厦门","Quanzhou":"泉州",
-          "Hefei":"合肥","Wuhu":"芜湖",
-          "Nanchang":"南昌","Ganzhou":"赣州","Jiujiang":"九江",
-          "Shenyang":"沈阳","Dalian":"大连","Anshan":"鞍山",
-          "Xian":"西安","Baoji":"宝鸡","Xianyang":"咸阳",
-          "Taiyuan":"太原","Datong":"大同",
-          "Kunming":"昆明","Dali":"大理",
-          "Nanning":"南宁","Liuzhou":"柳州","Guilin":"桂林",
-          "Guiyang":"贵阳","Zunyi":"遵义",
-          "Harbin":"哈尔滨","Qiqihar":"齐齐哈尔","Daqing":"大庆",
-          "Changchun":"长春","Jilin":"吉林",
-          "Lanzhou":"兰州","Tianshui":"天水",
-          "Haikou":"海口","Sanya":"三亚",
-          "Hohhot":"呼和浩特","Baotou":"包头",
-          "Urumqi":"乌鲁木齐","Kashgar":"喀什",
-          "Lhasa":"拉萨","Rikaze":"日喀则",
-          "Yinchuan":"银川","Shizuishan":"石嘴山",
-          "Xining":"西宁","Haidong":"海东"
-        };
-        const cnCity = enToCnCity[d.city] || "";
-        const cnRegion = enToCnCity[d.region] || "";
-        // 优先城市
+        const cnCity = EN_TO_CN_CITY[d.city] || "";
+        const cnRegion = EN_TO_CN_PROV[d.region] || "";
+        // 优先城市（地级市级别）
         if (cnCity && (cityInList(cnCity) || CITY_TO_PROVINCE[cnCity])){
           setRegion(cnCity);
-        } else if (cnRegion){
-          setRegion(cnRegion);
-        } else {
-          showRegionPicker();
+          return;
         }
-      } else {
+        // 其次省份
+        if (cnRegion){
+          setRegion(cnRegion);
+          return;
+        }
+        // 有城市但没翻译到 → 直接用loc坐标做逆地理
+        if (d.loc){
+          const [lat, lng] = d.loc.split(",");
+          reverseGeo({ lat, lng }).then(r => {
+            if (r) setRegion(r);
+            else showRegionPicker();
+          });
+          return;
+        }
         showRegionPicker();
+      } else {
+        // ipinfo失败 → 尝试 pconline（no-cors模式，无法读响应但能触发）
+        ipLocatePconline();
       }
     })
+    .catch(() => ipLocatePconline());
+}
+
+// pconline备用（不支持CORS，用no-cors模式，无法直接读取但可能写入第三方cookie）
+// 实际作为最后兜底：如果ipinfo完全失败，直接让用户选
+function ipLocatePconline(){
+  fetch("https://whois.pconline.com.cn/ipJson.jsp?json=true", { mode: "no-cors" })
+    .then(() => showRegionPicker())
     .catch(() => showRegionPicker());
 }
+
+// 英文城市→中文映射表（覆盖全国主要城市）
+const EN_TO_CN_CITY = {
+  "Beijing":"北京","Shanghai":"上海","Tianjin":"天津","Chongqing":"重庆",
+  "Guangzhou":"广州","Shenzhen":"深圳","Dongguan":"东莞","Foshan":"佛山","Zhuhai":"珠海","Zhongshan":"中山","Huizhou":"惠州","Shantou":"汕头","Jiangmen":"江门","Zhanjiang":"湛江","Maoming":"茂名","Zhaoqing":"肇庆",
+  "Hangzhou":"杭州","Ningbo":"宁波","Wenzhou":"温州","Shaoxing":"绍兴","Jiaxing":"嘉兴","Huzhou":"湖州","Jinhua":"金华","Taizhou":"台州","Quzhou":"衢州","Lishui":"丽水","Zhoushan":"舟山",
+  "Nanjing":"南京","Suzhou":"苏州","Wuxi":"无锡","Changzhou":"常州","Nantong":"南通","Xuzhou":"徐州","Yangzhou":"扬州","Taizhou":"泰州","Yancheng":"盐城","Huai'an":"淮安","Huaian":"淮安","Lianyungang":"连云港","Suqian":"宿迁","Zhenjiang":"镇江",
+  "Jinan":"济南","Qingdao":"青岛","Yantai":"烟台","Weifang":"潍坊","Linyi":"临沂","Zibo":"淄博","Weihai":"威海","Jining":"济宁","Tai'an":"泰安","Taian":"泰安","Rizhao":"日照","Liaocheng":"聊城","Dezhou":"德州",
+  "Zhengzhou":"郑州","Luoyang":"洛阳","Kaifeng":"开封","Xinxiang":"新乡","Nanyang":"南阳","Xinyang":"信阳","Xuchang":"许昌","Pingdingshan":"平顶山","Anyang":"安阳","Jiaozuo":"焦作","Shangqiu":"商丘","Zhoukou":"周口",
+  "Chengdu":"成都","Mianyang":"绵阳","Deyang":"德阳","Nanchong":"南充","Yibin":"宜宾","Luzhou":"泸州","Leshan":"乐山","Zigong":"自贡","Neijiang":"内江","Suining":"遂宁",
+  "Wuhan":"武汉","Yichang":"宜昌","Xiangyang":"襄阳","Jingzhou":"荆州","Huanggang":"黄冈","Shiyan":"十堰","Xiaogan":"孝感","Jingmen":"荆门","Ezhou":"鄂州","Huangshi":"黄石",
+  "Changsha":"长沙","Zhuzhou":"株洲","Xiangtan":"湘潭","Hengyang":"衡阳","Yueyang":"岳阳","Changde":"常德","Chenzhou":"郴州","Yiyang":"益阳","Yongzhou":"永州","Huaihua":"怀化",
+  "Shijiazhuang":"石家庄","Tangshan":"唐山","Baoding":"保定","Langfang":"廊坊","Handan":"邯郸","Qinhuangdao":"秦皇岛","Zhangjiakou":"张家口","Chengde":"承德","Cangzhou":"沧州","Hengshui":"衡水","Xingtai":"邢台",
+  "Fuzhou":"福州","Xiamen":"厦门","Quanzhou":"泉州","Zhangzhou":"漳州","Putian":"莆田","Ningde":"宁德","Longyan":"龙岩","Sanming":"三明","Nanping":"南平",
+  "Hefei":"合肥","Wuhu":"芜湖","Bengbu":"蚌埠","Anqing":"安庆","Huangshan":"黄山","Ma'anshan":"马鞍山","Maanshan":"马鞍山","Fuyang":"阜阳","Suzhou":"宿州","Chuzhou":"滁州","Lu'an":"六安","Luan":"六安",
+  "Nanchang":"南昌","Ganzhou":"赣州","Jiujiang":"九江","Shangrao":"上饶","Yichun":"宜春","Ji'an":"吉安","Jian":"吉安","Fuzhou":"抚州","Pingxiang":"萍乡","Xinyu":"新余","Yingtan":"鹰潭",
+  "Shenyang":"沈阳","Dalian":"大连","Anshan":"鞍山","Fushun":"抚顺","Jinzhou":"锦州","Yingkou":"营口","Dandong":"丹东","Panjin":"盘锦","Benxi":"本溪","Tieling":"铁岭",
+  "Xi'an":"西安","Xian":"西安","Baoji":"宝鸡","Xianyang":"咸阳","Weinan":"渭南","Hanzhong":"汉中","Yan'an":"延安","Yanan":"延安","Yulin":"榆林","Ankang":"安康","Shangluo":"商洛",
+  "Taiyuan":"太原","Datong":"大同","Linfen":"临汾","Yuncheng":"运城","Changzhi":"长治","Jincheng":"晋城","Xinzhou":"忻州","Luliang":"吕梁","Yangquan":"阳泉","Shuozhou":"朔州",
+  "Kunming":"昆明","Dali":"大理","Lijiang":"丽江","Qujing":"曲靖","Honghe":"红河","Yuxi":"玉溪","Chuxiong":"楚雄","Wenshan":"文山","Pu'er":"普洱","Puer":"普洱","Baoshan":"保山",
+  "Nanning":"南宁","Liuzhou":"柳州","Guilin":"桂林","Beihai":"北海","Yulin":"玉林","Wuzhou":"梧州","Qinzhou":"钦州","Guigang":"贵港","Baise":"百色","Hechi":"河池",
+  "Guiyang":"贵阳","Zunyi":"遵义","Liupanshui":"六盘水","Anshun":"安顺","Bijie":"毕节","Tongren":"铜仁","Kaili":"凯里","Duyun":"都匀","Xingyi":"兴义",
+  "Harbin":"哈尔滨","Qiqihar":"齐齐哈尔","Daqing":"大庆","Mudanjiang":"牡丹江","Jiamusi":"佳木斯","Suihua":"绥化","Heihe":"黑河","Jixi":"鸡西","Hegang":"鹤岗",
+  "Changchun":"长春","Jilin":"吉林","Yanbian":"延边","Siping":"四平","Tonghua":"通化","Baishan":"白山","Songyuan":"松原","Baicheng":"白城","Liaoyuan":"辽源",
+  "Lanzhou":"兰州","Tianshui":"天水","Jiuquan":"酒泉","Qingyang":"庆阳","Wuwei":"武威","Zhangye":"张掖","Dingxi":"定西","Pingliang":"平凉","Longnan":"陇南",
+  "Haikou":"海口","Sanya":"三亚","Sansha":"三沙","Danzhou":"儋州",
+  "Hohhot":"呼和浩特","Baotou":"包头","Ordos":"鄂尔多斯","Chifeng":"赤峰","Tongliao":"通辽","Hulunbuir":"呼伦贝尔","Bayannur":"巴彦淖尔","Ulanqab":"乌兰察布",
+  "Urumqi":"乌鲁木齐","Kashgar":"喀什","Ili":"伊犁","Changji":"昌吉","Aksu":"阿克苏","Hotan":"和田","Hami":"哈密","Shihezi":"石河子",
+  "Lhasa":"拉萨","Shigatse":"日喀则","Qamdo":"昌都","Nyingchi":"林芝","Lhoka":"山南","Nagqu":"那曲",
+  "Yinchuan":"银川","Shizuishan":"石嘴山","Wuzhong":"吴忠","Guyuan":"固原","Zhongwei":"中卫",
+  "Xining":"西宁","Haidong":"海东","Haixi":"海西","Yushu":"玉树","Golog":"果洛"
+};
+
+// 英文省份→中文映射
+const EN_TO_CN_PROV = {
+  "Beijing":"北京","Shanghai":"上海","Tianjin":"天津","Chongqing":"重庆",
+  "Guangdong":"广东","Zhejiang":"浙江","Jiangsu":"江苏","Shandong":"山东",
+  "Sichuan":"四川","Hubei":"湖北","Hunan":"湖南","Henan":"河南","Hebei":"河北",
+  "Fujian":"福建","Anhui":"安徽","Jiangxi":"江西","Liaoning":"辽宁","Jilin":"吉林",
+  "Heilongjiang":"黑龙江","Shanxi":"山西","Shaanxi":"陕西","Yunnan":"云南",
+  "Guizhou":"贵州","Gansu":"甘肃","Hainan":"海南","Qinghai":"青海",
+  "Guangxi":"广西","Inner Mongolia":"内蒙古","Ningxia":"宁夏","Xinjiang":"新疆","Tibet":"西藏"
+};
 
 // 设置区域并更新UI
 function setRegion(r){
@@ -472,10 +467,16 @@ function matchRegion(name){
 
 // 添加到桌面（一键安装优先，浏览器不支持才给极简提示）
 let deferredPrompt = null;
+let swReady = false;
+
+// Service Worker 注册成功后标记
+if ("serviceWorker" in navigator){
+  navigator.serviceWorker.ready.then(() => { swReady = true; });
+}
+
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   deferredPrompt = e;
-  // 按钮变成"一键安装"状态
   const btn = document.getElementById("install");
   if (btn) btn.textContent = "📱 一键装桌面";
 });
@@ -486,8 +487,16 @@ function setupInstall(){
   const installBtn = document.getElementById("installbtn");
   const ua = navigator.userAgent;
 
+  // 检测已安装（standalone模式）
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone){
+    const btn = document.getElementById("install");
+    if (btn) btn.hidden = true; // 已安装，隐藏按钮
+    return;
+  }
+
   document.getElementById("install").onclick = () => {
-    // 情况1：浏览器支持PWA一键安装（Chrome/Edge/部分国产浏览器）
+    // 情况1：浏览器支持PWA一键安装
     if (deferredPrompt){
       deferredPrompt.prompt();
       deferredPrompt.userChoice.then(choice => {
@@ -497,31 +506,69 @@ function setupInstall(){
       });
       return;
     }
-    // 情况2：iOS Safari 不支持自动安装，给最简提示
+
+    // 情况2：不支持自动安装，根据浏览器给最简提示
+    installBtn.hidden = true;
+    
     if (/iPhone|iPad|iPod/i.test(ua)){
-      steps.innerHTML = `<div class="step">iOS不支持一键安装，请：<br>点底部 <b>分享</b>（⬆️图标）→ <b>添加到主屏幕</b></div>`;
+      // iOS Safari
+      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+        <span style="font-size:32px">⬆️</span><br>
+        点底部 <b>分享</b> 按钮 → <b>添加到主屏幕</b><br>
+        <span style="color:var(--sub);font-size:13px">装完点开就是APP</span>
+      </div>`;
+    } else if (/QQ\/|QQBrowser/i.test(ua)){
+      // QQ浏览器
+      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+        <span style="font-size:32px">☰</span><br>
+        点底部 <b>菜单</b>（三横线）→ <b>添加书签</b> → 选<b>主屏幕</b><br>
+        <span style="color:var(--sub);font-size:13px">或用Chrome/Edge打开可一键安装</span>
+      </div>`;
+    } else if (/UCBrowser|UCWEB/i.test(ua)){
+      // UC浏览器
+      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+        <span style="font-size:32px">☰</span><br>
+        点底部 <b>菜单</b>（三横线）→ <b>添加到主屏</b><br>
+        <span style="color:var(--sub);font-size:13px">或用Chrome/Edge打开可一键安装</span>
+      </div>`;
+    } else if (/Quark/i.test(ua)){
+      // 夸克浏览器
+      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+        <span style="font-size:32px">☰</span><br>
+        点底部 <b>菜单</b> → <b>添加到主屏幕</b><br>
+        <span style="color:var(--sub);font-size:13px">或用Chrome/Edge打开可一键安装</span>
+      </div>`;
+    } else if (/MiuiBrowser/i.test(ua)){
+      // 小米浏览器
+      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+        <span style="font-size:32px">☰</span><br>
+        点底部 <b>菜单</b>（三横线）→ <b>添加到主屏幕</b><br>
+        <span style="color:var(--sub);font-size:13px">或用Chrome/Edge打开可一键安装</span>
+      </div>`;
+    } else if (/HuaweiBrowser|HBPC/i.test(ua)){
+      // 华为浏览器
+      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+        <span style="font-size:32px">⋮</span><br>
+        点右上角 <b>菜单</b>（三点）→ <b>添加到主屏幕</b><br>
+        <span style="color:var(--sub);font-size:13px">或用Chrome/Edge打开可一键安装</span>
+      </div>`;
+    } else if (/Edg/i.test(ua) || /Chrome/i.test(ua)){
+      // Chrome/Edge 但还没触发 beforeinstallprompt（可能SW还在注册）
+      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+        <span style="font-size:32px">⚙️</span><br>
+        正在准备安装环境…<br>
+        <span style="color:var(--sub);font-size:13px">请关闭弹窗，<b>等5秒后再点一次</b>"加桌面"<br>即可一键安装</span>
+      </div>`;
     } else {
-      // 情况3：安卓其他浏览器，提示用菜单
-      steps.innerHTML = `<div class="step">点浏览器菜单 <b>⋮</b> → <b>添加到主屏幕</b><br><span style="color:var(--sub);font-size:12px">用Chrome/Edge打开可一键安装</span></div>`;
+      // 其他安卓浏览器
+      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+        <span style="font-size:32px">⋮</span><br>
+        点浏览器菜单 <b>⋮</b> 或 <b>☰</b> → <b>添加到主屏幕</b><br>
+        <span style="color:var(--sub);font-size:13px">用Chrome/Edge打开可一键安装</span>
+      </div>`;
     }
-    installBtn.hidden = true;  // 不支持一键安装时隐藏"立即安装"按钮
     modal.hidden = false;
   };
-
-  // "立即安装"按钮（仅支持PWA时显示）
-  if (installBtn){
-    installBtn.onclick = () => {
-      if (deferredPrompt){
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(choice => {
-          deferredPrompt = null;
-          modal.hidden = true;
-          const btn = document.getElementById("install");
-          if (btn) btn.textContent = choice.outcome === "accepted" ? "✅ 已安装" : "📱 加桌面";
-        });
-      }
-    };
-  }
 
   document.getElementById("installclose").onclick = () => { modal.hidden = true; };
   modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
