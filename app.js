@@ -470,26 +470,68 @@ function matchRegion(name){
   return m || "";
 }
 
-// 添加到桌面引导
+// 添加到桌面（一键安装优先，浏览器不支持才给极简提示）
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // 按钮变成"一键安装"状态
+  const btn = document.getElementById("install");
+  if (btn) btn.textContent = "📱 一键装桌面";
+});
+
 function setupInstall(){
   const modal = document.getElementById("installmodal");
   const steps = document.getElementById("installsteps");
+  const installBtn = document.getElementById("installbtn");
   const ua = navigator.userAgent;
-  let html = "";
-  if (/iPhone|iPad|iPod/i.test(ua)){
-    html = `<div class="step"><b>iPhone/iPad（Safari）</b><br>① 点底部 <b>分享按钮</b>（⬆️方框图标）<br>② 滑动选 <b>「添加到主屏幕」</b><br>③ 点 <b>「添加」</b>，桌面出现图标</div>`;
-  } else if (/Edg/i.test(ua)){
-    html = `<div class="step"><b>安卓 Edge 浏览器</b><br>① 点屏幕<b>底部中间「⋯」</b><br>② 菜单<b>往下滑</b>，点 <b>「添加到主屏幕」</b><br>③ 可改名 → 点 <b>「添加」</b><br>⚠️ 找不到这选项？去手机【设置→应用→Edge→权限→桌面快捷方式】设为「允许」</div>`;
-  } else if (/Chrome/i.test(ua)){
-    html = `<div class="step"><b>安卓 Chrome 浏览器</b><br>① 点右上角 <b>「⋮」</b><br>② 点 <b>「添加到主屏幕」</b><br>③ 点 <b>「添加」</b>，桌面出现图标</div>`;
-  } else {
-    html = `<div class="step"><b>通用方法</b><br>① 点浏览器菜单（⋯或≡）<br>② 找 <b>「添加到主屏幕」</b><br>③ 点添加，桌面出现图标<br>⚠️ 找不到？去手机【设置→应用→你的浏览器→权限→桌面快捷方式】设为「允许」</div>`;
+
+  document.getElementById("install").onclick = () => {
+    // 情况1：浏览器支持PWA一键安装（Chrome/Edge/部分国产浏览器）
+    if (deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(choice => {
+        deferredPrompt = null;
+        const btn = document.getElementById("install");
+        if (btn) btn.textContent = choice.outcome === "accepted" ? "✅ 已安装" : "📱 加桌面";
+      });
+      return;
+    }
+    // 情况2：iOS Safari 不支持自动安装，给最简提示
+    if (/iPhone|iPad|iPod/i.test(ua)){
+      steps.innerHTML = `<div class="step">iOS不支持一键安装，请：<br>点底部 <b>分享</b>（⬆️图标）→ <b>添加到主屏幕</b></div>`;
+    } else {
+      // 情况3：安卓其他浏览器，提示用菜单
+      steps.innerHTML = `<div class="step">点浏览器菜单 <b>⋮</b> → <b>添加到主屏幕</b><br><span style="color:var(--sub);font-size:12px">用Chrome/Edge打开可一键安装</span></div>`;
+    }
+    installBtn.hidden = true;  // 不支持一键安装时隐藏"立即安装"按钮
+    modal.hidden = false;
+  };
+
+  // "立即安装"按钮（仅支持PWA时显示）
+  if (installBtn){
+    installBtn.onclick = () => {
+      if (deferredPrompt){
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(choice => {
+          deferredPrompt = null;
+          modal.hidden = true;
+          const btn = document.getElementById("install");
+          if (btn) btn.textContent = choice.outcome === "accepted" ? "✅ 已安装" : "📱 加桌面";
+        });
+      }
+    };
   }
-  html += `<div class="step" style="color:var(--sub);font-size:12px">加完后点开就是全屏APP，无地址栏无广告，跟真APP一样。</div>`;
-  steps.innerHTML = html;
-  document.getElementById("install").onclick = () => { modal.hidden = false; };
+
   document.getElementById("installclose").onclick = () => { modal.hidden = true; };
   modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
+
+  // 已安装则隐藏按钮
+  window.addEventListener("appinstalled", () => {
+    const btn = document.getElementById("install");
+    if (btn) btn.textContent = "✅ 已安装";
+    deferredPrompt = null;
+  });
 }
 
 // 我的卡筛选
