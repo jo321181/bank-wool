@@ -50,9 +50,6 @@ function render(){
   const list = document.getElementById("list");
   const empty = document.getElementById("empty");
   document.getElementById("updated").textContent = DATA.updated_at ? "更新于 " + DATA.updated_at : "";
-  document.getElementById("stat").textContent = myBanks.size
-    ? `已选 ${myBanks.size} 家卡 · 共 ${arr.length || 0} 条相关`
-    : `共 ${DATA.offer_count || 0} 条 · 覆盖 ${DATA.bank_count || 0} 家银行`;
 
   document.getElementById("memberbar").innerHTML = isMember
     ? `<span class="mb on">● 会员已解锁（区域活动+抢券提醒）</span>`
@@ -103,6 +100,11 @@ function render(){
     return true;
   });
   arr.sort((a,b) => (b[sortKey]||0) - (a[sortKey]||0));
+
+  // 更新统计（放在 arr 定义之后，避免 ReferenceError）
+  document.getElementById("stat").textContent = myBanks.size
+    ? `已选 ${myBanks.size} 家卡 · 共 ${arr.length} 条相关`
+    : `共 ${DATA.offer_count || 0} 条 · 覆盖 ${DATA.bank_count || 0} 家银行`;
 
   if (!arr.length){ empty.hidden = false; list.innerHTML = ""; return; }
   empty.hidden = true;
@@ -210,39 +212,110 @@ setupLocate();
 setupInstall();
 setupCards();
 
-// 定位功能（失败弹手动选省）
+// 定位功能（多级兜底：腾讯地图 → 高德地图 → IP定位 → 手选）
 function setupLocate(){
   const btn = document.getElementById("locate");
   btn.onclick = () => {
-    if (!navigator.geolocation){ showRegionPicker(); return; }
     btn.textContent = "📍 定位中…";
-    navigator.geolocation.getCurrentPosition(pos => {
-      const { latitude, longitude } = pos.coords;
-      fetch(`https://apis.map.qq.com/ws/geocoder/v1/?location=${latitude},${longitude}&key=OB4BZ-D4W3U-B7VVO-4PJWW-6TKDJ-WPB77`)
-        .then(r => r.json())
-        .then(d => {
-          if (d.status === 0){
-            const addr = d.result.address_component;
-            const city = addr.city || addr.province || "";
-            const prov = addr.province || "";
-            const matchCity = matchRegion(city);
-            const matchProv = matchRegion(prov);
-            region = matchCity || matchProv || "全国";
-            localStorage.setItem("bw_region", region);
-            if (regionSel) regionSel.value = region;
-            btn.textContent = "📍 " + region;
-            render();
-          } else { btn.textContent = "📍 手选城市"; showRegionPicker(); }
-        })
-        .catch(() => { btn.textContent = "📍 手选城市"; showRegionPicker(); });
-    }, () => { btn.textContent = "📍 手选城市"; showRegionPicker(); }, { timeout: 8000 });
+    // 先尝试 GPS 定位
+    if (navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        // 优先用高德地图逆地理编码（key2备用）
+        reverseGeoGA(latitude, longitude)
+          .then(r => { if (r) { setRegion(r); } else { return reverseGeoTX(latitude, longitude); } })
+          .then(r => { if (r) { setRegion(r); } else { ipLocate(); } })
+          .catch(() => ipLocate());
+      }, () => {
+        // GPS被拒绝或失败 → IP定位
+        ipLocate();
+      }, { timeout: 8000, enableHighAccuracy: false });
+    } else {
+      // 无GPS → IP定位
+      ipLocate();
+    }
   };
 }
+
+// 高德地图逆地理编码（免费key）
+function reverseGeoGA(lat, lng){
+  const key = "a3dd1060a7fef24310b1c349f4f3d25f"; // 高德Web服务key
+  return fetch(`https://restapi.amap.com/v3/geocode/regeo?location=${lng},${lat}&key=${key}`)
+    .then(r => r.json())
+    .then(d => {
+      if (d.status === "1" && d.regeocode){
+        const addr = d.regeocode.addressComponent;
+        const city = addr.city || addr.province || "";
+        const prov = addr.province || "";
+        const matched = matchRegion(city) || matchRegion(prov);
+        return matched || (prov ? prov.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔/g,"") + "省" : null);
+      }
+      return null;
+    })
+    .catch(() => null);
+}
+
+// 腾讯地图逆地理编码（备用）
+function reverseGeoTX(lat, lng){
+  return fetch(`https://apis.map.qq.com/ws/geocoder/v1/?location=${lat},${lng}&key=OB4BZ-D4W3U-B7VVO-4PJWW-6TKDJ-WPB77`)
+    .then(r => r.json())
+    .then(d => {
+      if (d.status === 0){
+        const addr = d.result.address_component;
+        const city = addr.city || addr.province || "";
+        const prov = addr.province || "";
+        return matchRegion(city) || matchRegion(prov) || null;
+      }
+      return null;
+    })
+    .catch(() => null);
+}
+
+// IP定位兜底（不需用户授权）
+function ipLocate(){
+  const btn = document.getElementById("locate");
+  btn.textContent = "📍 IP定位中…";
+  // 用高德IP定位
+  fetch("https://restapi.amap.com/v3/ip?key=a3dd1060a7fef24310b1c349f4f3d25f")
+    .then(r => r.json())
+    .then(d => {
+      if (d.status === "1" && (d.province || d.city)){
+        const prov = d.province || "";
+        const city = d.city || "";
+        const matched = matchRegion(city) || matchRegion(prov);
+        if (matched){
+          setRegion(matched);
+        } else if (prov){
+          // 即使不在区域列表也设为省份
+          const shortProv = prov.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔/g,"");
+          setRegion(shortProv + "省");
+        } else {
+          showRegionPicker();
+        }
+      } else {
+        showRegionPicker();
+      }
+    })
+    .catch(() => showRegionPicker());
+}
+
+// 设置区域并更新UI
+function setRegion(r){
+  region = r;
+  localStorage.setItem("bw_region", region);
+  if (regionSel) regionSel.value = region;
+  const btn = document.getElementById("locate");
+  if (btn) btn.textContent = "📍 " + region;
+  render();
+}
+
 // 手动选省弹窗（用现有的region下拉 + 提示）
 function showRegionPicker(){
+  const btn = document.getElementById("locate");
+  if (btn) btn.textContent = "📍 手选城市";
   const rs = document.getElementById("region");
-  if (rs){ rs.focus(); rs.click(); }
-  alert("请在下方「区域」下拉框选择你的省份/城市");
+  if (rs){ rs.focus(); }
+  alert("定位失败，请在下方「区域」下拉框选择你的省份/城市");
 }
 function matchRegion(name){
   if (!name) return "";
