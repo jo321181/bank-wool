@@ -38,9 +38,12 @@ function setupActivate(){
 function fmtStars(n){ return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
 
 function loadData(){
-  return fetch("offers.json?t=" + Date.now())
-    .then(r => r.json())
-    .then(d => { DATA = d; render(); });
+  // 优先读 GitHub raw 最新数据（每日抓取推回后实时生效），失败回退本地
+  const RAW = "https://raw.githubusercontent.com/jo321181/bank-wool/master/offers.json";
+  return fetch(RAW + "?t=" + Date.now())
+    .then(r => { if (!r.ok) throw new Error("raw fail"); return r.json(); })
+    .then(d => { DATA = d; render(); })
+    .catch(() => fetch("offers.json?t=" + Date.now()).then(r => r.json()).then(d => { DATA = d; render(); }));
 }
 
 function render(){
