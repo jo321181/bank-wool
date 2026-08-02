@@ -68,11 +68,19 @@ function render(){
     tagbar.appendChild(b);
   });
 
-  // 区域选择
+  // 区域选择（包含全国所有省份，而非仅数据中出现的）
   const regionSel = document.getElementById("region");
+  const ALL_PROVINCES = ["北京","天津","上海","重庆","河北","山西","辽宁","吉林","黑龙江","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","海南","四川","贵州","云南","陕西","甘肃","青海","内蒙古","广西","西藏","宁夏","新疆"];
   if (regionSel && regionSel.options.length <= 1){
-    const regions = ["全国", ...new Set(DATA.offers.map(o => o.region).filter(Boolean))];
-    regions.forEach(r => { const op = document.createElement("option"); op.value = r; op.textContent = r; regionSel.appendChild(op); });
+    const dataRegions = new Set(DATA.offers.map(o => o.region).filter(Boolean).filter(r => r !== "全国"));
+    // 合并：数据中出现的区域 + 所有省份（去重）
+    const merged = ["全国"];
+    const seen = new Set(["全国"]);
+    // 先放数据中的区域（可能有市级）
+    [...dataRegions].sort().forEach(r => { if (!seen.has(r)){ merged.push(r); seen.add(r); } });
+    // 再放所有省份
+    ALL_PROVINCES.forEach(p => { if (!seen.has(p)){ merged.push(p); seen.add(p); } });
+    merged.forEach(r => { const op = document.createElement("option"); op.value = r; op.textContent = r; regionSel.appendChild(op); });
     regionSel.value = region;
   }
 
@@ -212,86 +220,84 @@ setupLocate();
 setupInstall();
 setupCards();
 
-// 定位功能（多级兜底：腾讯地图 → 高德地图 → IP定位 → 手选）
+// 定位功能（以IP定位为主，无需GPS授权，手机浏览器最可靠）
 function setupLocate(){
   const btn = document.getElementById("locate");
   btn.onclick = () => {
     btn.textContent = "📍 定位中…";
-    // 先尝试 GPS 定位
+    // 直接用IP定位（最可靠，不弹授权框，手机端体验最好）
+    ipLocate();
+    // 同时尝试GPS（如果有权限，结果更精确，会覆盖IP结果）
     if (navigator.geolocation){
       navigator.geolocation.getCurrentPosition(pos => {
         const { latitude, longitude } = pos.coords;
-        // 优先用高德地图逆地理编码（key2备用）
-        reverseGeoGA(latitude, longitude)
-          .then(r => { if (r) { setRegion(r); } else { return reverseGeoTX(latitude, longitude); } })
-          .then(r => { if (r) { setRegion(r); } else { ipLocate(); } })
-          .catch(() => ipLocate());
-      }, () => {
-        // GPS被拒绝或失败 → IP定位
-        ipLocate();
-      }, { timeout: 8000, enableHighAccuracy: false });
-    } else {
-      // 无GPS → IP定位
-      ipLocate();
+        reverseGeo({ lat: latitude, lng: longitude })
+          .then(r => { if (r) setRegion(r); })
+          .catch(() => {});
+      }, () => {}, { timeout: 6000, enableHighAccuracy: false });
     }
   };
 }
 
-// 高德地图逆地理编码（免费key）
-function reverseGeoGA(lat, lng){
-  const key = "a3dd1060a7fef24310b1c349f4f3d25f"; // 高德Web服务key
-  return fetch(`https://restapi.amap.com/v3/geocode/regeo?location=${lng},${lat}&key=${key}`)
+// 逆地理编码（用开放接口，无需key）
+function reverseGeo({lat, lng}){
+  return fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=zh`)
     .then(r => r.json())
     .then(d => {
-      if (d.status === "1" && d.regeocode){
-        const addr = d.regeocode.addressComponent;
-        const city = addr.city || addr.province || "";
-        const prov = addr.province || "";
-        const matched = matchRegion(city) || matchRegion(prov);
-        return matched || (prov ? prov.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔/g,"") + "省" : null);
-      }
-      return null;
+      const addr = d.address || {};
+      const city = addr.city || addr.town || addr.county || "";
+      const prov = addr.state || addr.province || "";
+      return matchRegion(city) || matchRegion(prov) || null;
     })
     .catch(() => null);
 }
 
-// 腾讯地图逆地理编码（备用）
-function reverseGeoTX(lat, lng){
-  return fetch(`https://apis.map.qq.com/ws/geocoder/v1/?location=${lat},${lng}&key=OB4BZ-D4W3U-B7VVO-4PJWW-6TKDJ-WPB77`)
-    .then(r => r.json())
-    .then(d => {
-      if (d.status === 0){
-        const addr = d.result.address_component;
-        const city = addr.city || addr.province || "";
-        const prov = addr.province || "";
-        return matchRegion(city) || matchRegion(prov) || null;
-      }
-      return null;
-    })
-    .catch(() => null);
-}
-
-// IP定位兜底（不需用户授权）
+// IP定位（太平洋网络接口，免费无需key，国内可靠，返回GBK）
 function ipLocate(){
   const btn = document.getElementById("locate");
-  btn.textContent = "📍 IP定位中…";
-  // 用高德IP定位
-  fetch("https://restapi.amap.com/v3/ip?key=a3dd1060a7fef24310b1c349f4f3d25f")
-    .then(r => r.json())
-    .then(d => {
-      if (d.status === "1" && (d.province || d.city)){
-        const prov = d.province || "";
+  if (btn) btn.textContent = "📍 IP定位中…";
+  fetch("https://whois.pconline.com.cn/ipJson.jsp?json=true")
+    .then(r => r.arrayBuffer())
+    .then(buf => {
+      const text = new TextDecoder("gbk").decode(buf);
+      const d = JSON.parse(text);
+      if (d && !d.err && (d.pro || d.city)){
+        const prov = d.pro || "";
         const city = d.city || "";
         const matched = matchRegion(city) || matchRegion(prov);
         if (matched){
           setRegion(matched);
         } else if (prov){
-          // 即使不在区域列表也设为省份
-          const shortProv = prov.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔/g,"");
-          setRegion(shortProv + "省");
+          const shortProv = prov.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔/g, "");
+          setRegion(shortProv);
         } else {
-          showRegionPicker();
+          ipLocateBackup();
         }
+      } else {
+        ipLocateBackup();
+      }
+    })
+    .catch(() => ipLocateBackup());
+}
+
+// IP定位备用（ipinfo.io，国际接口，返回英文省份需翻译）
+function ipLocateBackup(){
+  fetch("https://ipinfo.io/json")
+    .then(r => r.json())
+    .then(d => {
+      if (d && d.region){
+        const enToCn = {
+          "Beijing":"北京","Shanghai":"上海","Tianjin":"天津","Chongqing":"重庆",
+          "Guangdong":"广东","Zhejiang":"浙江","Jiangsu":"江苏","Shandong":"山东",
+          "Sichuan":"四川","Hubei":"湖北","Hunan":"湖南","Henan":"河南","Hebei":"河北",
+          "Fujian":"福建","Anhui":"安徽","Jiangxi":"江西","Liaoning":"辽宁","Jilin":"吉林",
+          "Heilongjiang":"黑龙江","Shanxi":"山西","Shaanxi":"陕西","Yunnan":"云南",
+          "Guizhou":"贵州","Gansu":"甘肃","Hainan":"海南","Qinghai":"青海",
+          "Guangxi":"广西","Inner Mongolia":"内蒙古","Ningxia":"宁夏","Xinjiang":"新疆","Tibet":"西藏"
+        };
+        const cn = enToCn[d.region] || enToCn[d.city] || "";
+        if (cn) setRegion(cn);
+        else showRegionPicker();
       } else {
         showRegionPicker();
       }
