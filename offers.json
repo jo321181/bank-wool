@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-08-02 15:06",
+  "updated_at": "2026-08-02 17:56",
   "bank_count": 10,
-  "offer_count": 33,
+  "offer_count": 53,
   "offers": [
     {
       "bank": "交通银行",
@@ -17,6 +17,40 @@
         "餐饮",
         "出行",
         "折扣"
+      ],
+      "score": 4.2
+    },
+    {
+      "bank": "交通银行",
+      "title": "郑州最红星期五餐饮5折",
+      "content": "周五餐饮5折起至高减100元，郑州指定餐饮商户参与",
+      "condition": "交行信用卡，上月消费满3000元，周五消费",
+      "convenience": 3,
+      "value": 5,
+      "source": "https://cc.bankcomm.com/25RD1Z",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "餐饮",
+        "5折",
+        "周五"
+      ],
+      "score": 4.2
+    },
+    {
+      "bank": "河南省",
+      "title": "河南省体育消费券",
+      "content": "满90减30、满150减50、满300减100三档，体育健身场馆/体育用品可用",
+      "condition": "河南省居民，云闪付/支付宝领取",
+      "convenience": 3,
+      "value": 5,
+      "source": "https://baijiahao.baidu.com/s?id=1871912282452915756",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "消费券",
+        "满减",
+        "体育"
       ],
       "score": 4.2
     },
@@ -65,6 +99,104 @@
       "tags": [
         "餐饮",
         "满减"
+      ],
+      "score": 4.0
+    },
+    {
+      "bank": "郑州银行",
+      "title": "美食五折活动",
+      "content": "郑州银行信用卡美食五折，覆盖郑州及周边指定餐饮商户",
+      "condition": "郑州银行信用卡，指定餐饮商户",
+      "convenience": 4,
+      "value": 4,
+      "source": "https://www.zzbank.cn/creditcard/xykyh/",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "餐饮",
+        "5折"
+      ],
+      "score": 4.0
+    },
+    {
+      "bank": "郑州银行",
+      "title": "五折观影",
+      "content": "郑州银行信用卡观影5折，指定影院参与",
+      "condition": "郑州银行信用卡，指定影院",
+      "convenience": 4,
+      "value": 4,
+      "source": "https://www.zzbank.cn/creditcard/xykyh/",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "观影",
+        "5折"
+      ],
+      "score": 4.0
+    },
+    {
+      "bank": "建设银行",
+      "title": "河南龙卡商超满减",
+      "content": "建行河南省分行龙卡信用卡，商超微信绑卡满100减20、满300减50",
+      "condition": "建行龙卡信用卡，微信绑定，河南商超",
+      "convenience": 4,
+      "value": 4,
+      "source": "https://k.sina.cn/article_7879922977_1d5ae152101901ejn8.html",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "商超",
+        "满减"
+      ],
+      "score": 4.0
+    },
+    {
+      "bank": "招商银行",
+      "title": "郑州周三5折饭票",
+      "content": "掌上生活APP领周三5折饭票，覆盖郑州火锅/西餐/奶茶等餐饮",
+      "condition": "招行信用卡，掌上生活APP领券",
+      "convenience": 4,
+      "value": 4,
+      "source": "https://xyk.cmbchina.com/campaign/ms",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "餐饮",
+        "5折",
+        "周三"
+      ],
+      "score": 4.0
+    },
+    {
+      "bank": "中信银行",
+      "title": "河南精彩365满减",
+      "content": "正餐满200减30-88元、咖啡满50减10元、6元星巴克",
+      "condition": "中信信用卡，动卡空间APP领券",
+      "convenience": 4,
+      "value": 4,
+      "source": "https://k.sina.cn/article_7879922977_1d5ae152101901ejn8.html",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "餐饮",
+        "满减"
+      ],
+      "score": 4.0
+    },
+    {
+      "bank": "农业银行",
+      "title": "河南周末商超满200减30",
+      "content": "微信/支付宝绑农行卡，周末商超满200减30，满5000双倍积分",
+      "condition": "农行信用卡，微信/支付宝绑卡",
+      "convenience": 4,
+      "value": 4,
+      "source": "https://k.sina.cn/article_7879922977_1d5ae152101901ejn8.html",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "商超",
+        "满减",
+        "周末"
       ],
       "score": 4.0
     },
@@ -214,6 +346,105 @@
       "score": 3.6
     },
     {
+      "bank": "郑州银行",
+      "title": "加油满减",
+      "content": "郑州银行信用卡加油满减，指定加油站参与",
+      "condition": "郑州银行信用卡，指定加油站",
+      "convenience": 3,
+      "value": 4,
+      "source": "https://www.zzbank.cn/creditcard/xykyh/",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "加油",
+        "满减"
+      ],
+      "score": 3.6
+    },
+    {
+      "bank": "郑州银行",
+      "title": "骐骥信用卡1元购好礼",
+      "content": "骐骥系列信用卡1元购好礼活动，达标可1元换购礼品",
+      "condition": "骐骥系列信用卡，消费达标",
+      "convenience": 3,
+      "value": 4,
+      "source": "https://www.zzbank.cn/creditcard/tsqy/202412/t20241231_28271.html",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "权益",
+        "1元购"
+      ],
+      "score": 3.6
+    },
+    {
+      "bank": "广发银行",
+      "title": "郑州超级广发日",
+      "content": "周五5折饭票、外卖满30减10、到店随机立减",
+      "condition": "广发信用卡，发现精彩APP抢券",
+      "convenience": 3,
+      "value": 4,
+      "source": "https://k.sina.cn/article_7879922977_1d5ae152101901ejn8.html",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "餐饮",
+        "5折",
+        "周五"
+      ],
+      "score": 3.6
+    },
+    {
+      "bank": "邮储银行",
+      "title": "河南越刷越精彩商超满减",
+      "content": "支付宝绑卡永辉/大润发满50减5（天天）、周六5折至高减50",
+      "condition": "邮储信用卡APP报名，支付宝绑卡",
+      "convenience": 3,
+      "value": 4,
+      "source": "https://www.psbc.com/cn/grfw/yhhd/",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "商超",
+        "满减",
+        "周六"
+      ],
+      "score": 3.6
+    },
+    {
+      "bank": "平安银行",
+      "title": "河南好车主8折加油",
+      "content": "加油8折月返60元、线上消费1%返现，中石油/中石化直接抵扣",
+      "condition": "平安好车主卡，月4笔388元消费",
+      "convenience": 3,
+      "value": 4,
+      "source": "https://k.sina.cn/article_7879922977_1d5ae152101901ejn8.html",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "加油",
+        "返现",
+        "车主"
+      ],
+      "score": 3.6
+    },
+    {
+      "bank": "中国银行",
+      "title": "河南越刷月返",
+      "content": "微信报名后月消费满1万/3万/5万，可抽10/99/399/999元微信券包",
+      "condition": "中行信用卡官微报名，月消费5笔达标",
+      "convenience": 3,
+      "value": 4,
+      "source": "https://www.zrfan.com/8820.html",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "返现",
+        "抽奖"
+      ],
+      "score": 3.6
+    },
+    {
       "bank": "中信银行",
       "title": "幸福年华信用卡新户礼遇",
       "content": "新户核卡首刷赠18元返利金,微信/支付宝交易达标享笔笔实时返现",
@@ -306,6 +537,54 @@
       "tags": [
         "红包",
         "返现"
+      ],
+      "score": 3.4
+    },
+    {
+      "bank": "郑州银行",
+      "title": "超市随机减",
+      "content": "郑州银行信用卡超市消费随机立减，指定超市门店参与",
+      "condition": "郑州银行信用卡，指定超市",
+      "convenience": 4,
+      "value": 3,
+      "source": "https://www.zzbank.cn/creditcard/xykyh/",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "商超",
+        "随机减"
+      ],
+      "score": 3.4
+    },
+    {
+      "bank": "郑州银行",
+      "title": "每日一惠活动",
+      "content": "每日一款特价优惠，涵盖餐饮/购物/生活服务",
+      "condition": "郑州银行信用卡",
+      "convenience": 4,
+      "value": 3,
+      "source": "https://www.zzbank.cn/creditcard/xykyh/",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "日常",
+        "特价"
+      ],
+      "score": 3.4
+    },
+    {
+      "bank": "浦发银行",
+      "title": "郑州京东满99减10",
+      "content": "京东PLUS联名卡周一周二满99减10、美团外卖满30减8",
+      "condition": "浦发京东联名卡，京东支付",
+      "convenience": 4,
+      "value": 3,
+      "source": "https://k.sina.cn/article_7879922977_1d5ae152101901ejn8.html",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "电商",
+        "满减"
       ],
       "score": 3.4
     },
@@ -483,6 +762,54 @@
         "餐饮",
         "商超",
         "满减"
+      ],
+      "score": 3.0
+    },
+    {
+      "bank": "郑州银行",
+      "title": "锦绣河南开卡礼",
+      "content": "锦绣河南主题信用卡新客开卡礼，核卡激活达标即享",
+      "condition": "锦绣河南信用卡新客",
+      "convenience": 3,
+      "value": 3,
+      "source": "https://www.zzbank.cn/creditcard/tsqy/202408/t20240827_455.html",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "新户礼",
+        "开卡礼"
+      ],
+      "score": 3.0
+    },
+    {
+      "bank": "浙商银行",
+      "title": "郑州分行8月福利活动",
+      "content": "浙商银行郑州分行8月系列福利活动，含消费达标领立减金/积分等",
+      "condition": "浙商银行信用卡，郑州分行客户",
+      "convenience": 3,
+      "value": 3,
+      "source": "https://mp.weixin.qq.com/s?__biz=MzI4MjYxMTIzMQ==&mid=2247530409&idx=1&sn=d42c31f8ed78b13dc99c7ca994d8e40f",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "区域",
+        "立减金"
+      ],
+      "score": 3.0
+    },
+    {
+      "bank": "工商银行",
+      "title": "河南爱购系列活动",
+      "content": "工行河南省分行爱购活动，指定商户微信/云闪付绑卡享随机立减",
+      "condition": "工行信用卡，河南指定商户",
+      "convenience": 3,
+      "value": 3,
+      "source": "https://www.icbc.com.cn/column/1438058326469787985.html",
+      "date": "2026-08",
+      "region": "河南省",
+      "tags": [
+        "满减",
+        "随机"
       ],
       "score": 3.0
     },
