@@ -17,7 +17,8 @@
   <p class="sub">各大银行信用卡真实优惠 · 按「划算 + 方便」排序</p>
   <div class="action-row">
     <button id="locate" class="action-btn">📍 定位我的城市</button>
-    <button id="install" class="action-btn">📱 添加到桌面当APP</button>
+    <button id="mycards" class="action-btn">💳 我的卡(只看相关)</button>
+    <button id="install" class="action-btn">📱 加桌面</button>
   </div>
   <div id="memberbar" class="memberbar"></div>
 
@@ -39,6 +40,20 @@
       <p class="modal-sub">加完点开就是全屏APP，无地址栏无广告</p>
       <div class="install-steps" id="installsteps"></div>
       <button id="installclose" class="actclose">知道了</button>
+    </div>
+  </div>
+
+  <div id="cardsmodal" class="modal" hidden>
+    <div class="modal-box">
+      <h3>💳 选择我的卡</h3>
+      <p class="modal-sub">勾选你持有的银行，只看自己能享受的优惠</p>
+      <div id="cardslist" class="cardslist"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button id="cardsall" class="actclose" style="flex:1">全选</button>
+        <button id="cardsnone" class="actclose" style="flex:1">清空</button>
+      </div>
+      <button id="cardssave" class="actbtn" style="margin-top:8px">保存</button>
+      <button id="cardsclose" class="actclose">关闭</button>
     </div>
   </div>
   <div class="filters">

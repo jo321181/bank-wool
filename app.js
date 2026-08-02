@@ -6,6 +6,7 @@ let sortKey = "score";
 let keyword = "";
 let region = localStorage.getItem("bw_region") || "全国";
 let isMember = localStorage.getItem("bw_member") === "1";
+let myBanks = new Set(JSON.parse(localStorage.getItem("bw_mybanks") || "[]"));
 
 // 激活码弹窗逻辑
 function setupActivate(){
@@ -49,8 +50,9 @@ function render(){
   const list = document.getElementById("list");
   const empty = document.getElementById("empty");
   document.getElementById("updated").textContent = DATA.updated_at ? "更新于 " + DATA.updated_at : "";
-  document.getElementById("stat").textContent =
-    `共 ${DATA.offer_count || 0} 条 · 覆盖 ${DATA.bank_count || 0} 家银行`;
+  document.getElementById("stat").textContent = myBanks.size
+    ? `已选 ${myBanks.size} 家卡 · 共 ${arr.length || 0} 条相关`
+    : `共 ${DATA.offer_count || 0} 条 · 覆盖 ${DATA.bank_count || 0} 家银行`;
 
   document.getElementById("memberbar").innerHTML = isMember
     ? `<span class="mb on">● 会员已解锁（区域活动+抢券提醒）</span>`
@@ -96,6 +98,8 @@ function render(){
         if (o.region !== region && !regionIncludes(o.region, region) && !regionIncludes(region, o.region)) return false;
       }
     }
+    // 我的卡筛选：如果用户选了银行，只显示这些银行的优惠
+    if (myBanks.size && !myBanks.has(o.bank)) return false;
     return true;
   });
   arr.sort((a,b) => (b[sortKey]||0) - (a[sortKey]||0));
@@ -204,16 +208,16 @@ loadData();
 setupActivate();
 setupLocate();
 setupInstall();
+setupCards();
 
-// 定位功能
+// 定位功能（失败弹手动选省）
 function setupLocate(){
   const btn = document.getElementById("locate");
   btn.onclick = () => {
-    if (!navigator.geolocation){ alert("您的浏览器不支持定位，请手动选择城市"); return; }
+    if (!navigator.geolocation){ showRegionPicker(); return; }
     btn.textContent = "📍 定位中…";
     navigator.geolocation.getCurrentPosition(pos => {
       const { latitude, longitude } = pos.coords;
-      // 用腾讯位置服务逆地理（免费无key公共接口可能受限，回退用粗略匹配）
       fetch(`https://apis.map.qq.com/ws/geocoder/v1/?location=${latitude},${longitude}&key=OB4BZ-D4W3U-B7VVO-4PJWW-6TKDJ-WPB77`)
         .then(r => r.json())
         .then(d => {
@@ -221,7 +225,6 @@ function setupLocate(){
             const addr = d.result.address_component;
             const city = addr.city || addr.province || "";
             const prov = addr.province || "";
-            // 匹配区域下拉：优先市，其次省
             const matchCity = matchRegion(city);
             const matchProv = matchRegion(prov);
             region = matchCity || matchProv || "全国";
@@ -229,11 +232,17 @@ function setupLocate(){
             if (regionSel) regionSel.value = region;
             btn.textContent = "📍 " + region;
             render();
-          } else { btn.textContent = "📍 定位失败，请手选"; }
+          } else { btn.textContent = "📍 手选城市"; showRegionPicker(); }
         })
-        .catch(() => { btn.textContent = "📍 定位失败，请手选"; });
-    }, () => { btn.textContent = "📍 定位失败，请手选"; }, { timeout: 8000 });
+        .catch(() => { btn.textContent = "📍 手选城市"; showRegionPicker(); });
+    }, () => { btn.textContent = "📍 手选城市"; showRegionPicker(); }, { timeout: 8000 });
   };
+}
+// 手动选省弹窗（用现有的region下拉 + 提示）
+function showRegionPicker(){
+  const rs = document.getElementById("region");
+  if (rs){ rs.focus(); rs.click(); }
+  alert("请在下方「区域」下拉框选择你的省份/城市");
 }
 function matchRegion(name){
   if (!name) return "";
@@ -267,4 +276,37 @@ function setupInstall(){
   document.getElementById("install").onclick = () => { modal.hidden = false; };
   document.getElementById("installclose").onclick = () => { modal.hidden = true; };
   modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
+}
+
+// 我的卡筛选
+function setupCards(){
+  const modal = document.getElementById("cardsmodal");
+  const list = document.getElementById("cardslist");
+  const btn = document.getElementById("mycards");
+  btn.onclick = () => {
+    // 从数据提取所有银行
+    const banks = [...new Set(DATA.offers.map(o => o.bank))].sort();
+    list.innerHTML = banks.map(b => {
+      const count = DATA.offers.filter(o => o.bank === b).length;
+      return `<label><input type="checkbox" value="${esc(b)}" ${myBanks.has(b)?"checked":""}><span>${esc(b)} <small style="color:var(--sub)">(${count}条)</small></span></label>`;
+    }).join("");
+    modal.hidden = false;
+  };
+  document.getElementById("cardsall").onclick = () => {
+    list.querySelectorAll("input").forEach(c => c.checked = true);
+  };
+  document.getElementById("cardsnone").onclick = () => {
+    list.querySelectorAll("input").forEach(c => c.checked = false);
+  };
+  document.getElementById("cardssave").onclick = () => {
+    myBanks = new Set([...list.querySelectorAll("input:checked")].map(c => c.value));
+    localStorage.setItem("bw_mybanks", JSON.stringify([...myBanks]));
+    btn.textContent = myBanks.size ? `💳 我的卡(${myBanks.size})` : "💳 我的卡(只看相关)";
+    modal.hidden = true;
+    render();
+  };
+  document.getElementById("cardsclose").onclick = () => { modal.hidden = true; };
+  modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
+  // 初始按钮文字
+  btn.textContent = myBanks.size ? `💳 我的卡(${myBanks.size})` : "💳 我的卡(只看相关)";
 }
