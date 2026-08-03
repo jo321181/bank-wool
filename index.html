@@ -44,8 +44,11 @@
       <h3>📱 添加到桌面</h3>
       <p class="modal-sub">加完点开就是APP，无地址栏无广告</p>
       <div class="install-steps" id="installsteps"></div>
-      <button id="installbtn" class="actclose" style="background:var(--acc);color:#fff;margin-bottom:8px">立即安装</button>
-      <button id="installclose" class="actclose">关闭</button>
+      <div id="install-actions" style="display:flex;gap:10px;flex-direction:column;margin-top:12px">
+        <button id="copylink" class="actclose" style="background:#222;color:#fff">📋 复制网址</button>
+        <button id="opensafari" class="actclose" style="background:#222;color:#fff;display:none">🧭 用 Safari 打开</button>
+        <button id="installclose" class="actclose">知道了</button>
+      </div>
     </div>
   </div>
 

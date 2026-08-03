@@ -465,14 +465,10 @@ function matchRegion(name){
   return m || "";
 }
 
-// 添加到桌面（一键安装优先，浏览器不支持才给极简提示）
+// 添加到桌面引导（一键安装 + 浏览器专属提示 + 复制链接兜底）
 let deferredPrompt = null;
-let swReady = false;
-
-// Service Worker 注册成功后标记
-if ("serviceWorker" in navigator){
-  navigator.serviceWorker.ready.then(() => { swReady = true; });
-}
+let bipTimer = null;
+const BIP_TIMEOUT = 15000; // 等15秒beforeinstallprompt
 
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
@@ -484,19 +480,55 @@ window.addEventListener("beforeinstallprompt", e => {
 function setupInstall(){
   const modal = document.getElementById("installmodal");
   const steps = document.getElementById("installsteps");
-  const installBtn = document.getElementById("installbtn");
+  const copyBtn = document.getElementById("copylink");
+  const safariBtn = document.getElementById("opensafari");
   const ua = navigator.userAgent;
 
-  // 检测已安装（standalone模式）
+  // 检测已安装
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   if (isStandalone){
     const btn = document.getElementById("install");
-    if (btn) btn.hidden = true; // 已安装，隐藏按钮
+    if (btn) btn.hidden = true;
     return;
   }
 
+  // 复制链接功能
+  if (copyBtn){
+    copyBtn.onclick = () => {
+      const url = location.href;
+      if (navigator.clipboard){
+        navigator.clipboard.writeText(url).then(() => {
+          copyBtn.textContent = "✅ 已复制";
+          setTimeout(() => copyBtn.textContent = "📋 复制网址", 2000);
+        });
+      } else {
+        // 兜底
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        copyBtn.textContent = "✅ 已复制";
+        setTimeout(() => copyBtn.textContent = "📋 复制网址", 2000);
+      }
+    };
+  }
+
+  // iOS 非Safari时显示"用Safari打开"
+  if (safariBtn){
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|OPiOS|mercury|QQBrowser/i.test(ua);
+    if (isIOS && !isSafari){
+      safariBtn.style.display = "block";
+      safariBtn.onclick = () => { location.href = location.href.replace(/^https?:\/\//, "x-web-search://?"); };
+    }
+  }
+
   document.getElementById("install").onclick = () => {
-    // 情况1：浏览器支持PWA一键安装
+    const brand = getBrowserBrand(ua);
+
+    // 情况1：浏览器支持PWA一键安装（按钮文字已变）
     if (deferredPrompt){
       deferredPrompt.prompt();
       deferredPrompt.userChoice.then(choice => {
@@ -507,79 +539,96 @@ function setupInstall(){
       return;
     }
 
-    // 情况2：不支持自动安装，根据浏览器给最简提示
-    installBtn.hidden = true;
-    
-    if (/iPhone|iPad|iPod/i.test(ua)){
-      // iOS Safari
+    // 情况2：Chrome/Edge，直接提示手动菜单方式（最可靠）
+    if (brand === "chrome" || brand === "edge"){
       steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+        <span style="font-size:32px">⋮</span><br>
+        <b>点浏览器菜单</b>（右上角三点）<br>
+        选择 <b>添加到主屏幕</b> 或 <b>安装应用</b><br>
+        <span style="color:var(--sub);font-size:13px">部分手机需先点「⋮」→「安装应用」</span>
+      </div>`;
+      modal.hidden = false;
+      return;
+    }
+
+    // 情况3：按浏览器给精确提示
+    let html = "";
+    if (/iPhone|iPad|iPod/i.test(ua)){
+      html = `<div class="step" style="text-align:center;line-height:2">
         <span style="font-size:32px">⬆️</span><br>
         点底部 <b>分享</b> 按钮 → <b>添加到主屏幕</b><br>
-        <span style="color:var(--sub);font-size:13px">装完点开就是APP</span>
+        <span style="color:var(--sub);font-size:13px">必须用 Safari 浏览器才能添加</span>
       </div>`;
-    } else if (/QQ\/|QQBrowser/i.test(ua)){
-      // QQ浏览器
-      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+    } else if (brand === "qq"){
+      html = `<div class="step" style="text-align:center;line-height:2">
         <span style="font-size:32px">☰</span><br>
-        点底部 <b>菜单</b>（三横线）→ <b>添加书签</b> → 选<b>主屏幕</b><br>
-        <span style="color:var(--sub);font-size:13px">或用Chrome/Edge打开可一键安装</span>
+        点底部 <b>菜单</b>（三条横线）→ <b>添加书签/桌面</b><br>
+        <span style="color:var(--sub);font-size:13px">QQ浏览器部分版本不支持添加到主屏幕，可改用Chrome</span>
       </div>`;
-    } else if (/UCBrowser|UCWEB/i.test(ua)){
-      // UC浏览器
-      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+    } else if (brand === "uc"){
+      html = `<div class="step" style="text-align:center;line-height:2">
         <span style="font-size:32px">☰</span><br>
-        点底部 <b>菜单</b>（三横线）→ <b>添加到主屏</b><br>
-        <span style="color:var(--sub);font-size:13px">或用Chrome/Edge打开可一键安装</span>
+        点底部 <b>菜单</b> → <b>工具箱</b> → <b>添加到主屏</b><br>
+        <span style="color:var(--sub);font-size:13px">找不到就用 Chrome/Edge</span>
       </div>`;
-    } else if (/Quark/i.test(ua)){
-      // 夸克浏览器
-      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+    } else if (brand === "quark"){
+      html = `<div class="step" style="text-align:center;line-height:2">
         <span style="font-size:32px">☰</span><br>
-        点底部 <b>菜单</b> → <b>添加到主屏幕</b><br>
-        <span style="color:var(--sub);font-size:13px">或用Chrome/Edge打开可一键安装</span>
+        点底部 <b>菜单</b>（三条横线）→ <b>添加到主屏幕</b>
       </div>`;
-    } else if (/MiuiBrowser/i.test(ua)){
-      // 小米浏览器
-      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+    } else if (brand === "miui"){
+      html = `<div class="step" style="text-align:center;line-height:2">
         <span style="font-size:32px">☰</span><br>
-        点底部 <b>菜单</b>（三横线）→ <b>添加到主屏幕</b><br>
-        <span style="color:var(--sub);font-size:13px">或用Chrome/Edge打开可一键安装</span>
+        点底部 <b>菜单</b> → <b>添加到主屏幕</b>
       </div>`;
-    } else if (/HuaweiBrowser|HBPC/i.test(ua)){
-      // 华为浏览器
-      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+    } else if (brand === "huawei"){
+      html = `<div class="step" style="text-align:center;line-height:2">
         <span style="font-size:32px">⋮</span><br>
-        点右上角 <b>菜单</b>（三点）→ <b>添加到主屏幕</b><br>
-        <span style="color:var(--sub);font-size:13px">或用Chrome/Edge打开可一键安装</span>
+        点底部或右上角 <b>菜单</b>（三点/三横线）→ <b>添加到主屏幕</b>
       </div>`;
-    } else if (/Edg/i.test(ua) || /Chrome/i.test(ua)){
-      // Chrome/Edge 但还没触发 beforeinstallprompt（可能SW还在注册）
-      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
-        <span style="font-size:32px">⚙️</span><br>
-        正在准备安装环境…<br>
-        <span style="color:var(--sub);font-size:13px">请关闭弹窗，<b>等5秒后再点一次</b>"加桌面"<br>即可一键安装</span>
+    } else if (brand === "vivo" || brand === "oppo"){
+      html = `<div class="step" style="text-align:center;line-height:2">
+        <span style="font-size:32px">⋮</span><br>
+        点底部 <b>菜单</b>（三条横线）→ <b>添加到桌面</b>
       </div>`;
     } else {
-      // 其他安卓浏览器
-      steps.innerHTML = `<div class="step" style="text-align:center;line-height:2">
+      html = `<div class="step" style="text-align:center;line-height:2">
         <span style="font-size:32px">⋮</span><br>
         点浏览器菜单 <b>⋮</b> 或 <b>☰</b> → <b>添加到主屏幕</b><br>
-        <span style="color:var(--sub);font-size:13px">用Chrome/Edge打开可一键安装</span>
+        <span style="color:var(--sub);font-size:13px">推荐用 Chrome/Edge 浏览器打开</span>
       </div>`;
     }
+    steps.innerHTML = html;
     modal.hidden = false;
   };
 
   document.getElementById("installclose").onclick = () => { modal.hidden = true; };
   modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
 
-  // 已安装则隐藏按钮
   window.addEventListener("appinstalled", () => {
     const btn = document.getElementById("install");
     if (btn) btn.textContent = "✅ 已安装";
     deferredPrompt = null;
   });
 }
+
+// 识别浏览器品牌（注意顺序，Chrome要最后判断，否则国产浏览器会被误判）
+function getBrowserBrand(ua){
+  if (/QQ\/|QQBrowser/i.test(ua)) return "qq";
+  if (/UCBrowser|UCWEB/i.test(ua)) return "uc";
+  if (/Quark/i.test(ua)) return "quark";
+  if (/MiuiBrowser/i.test(ua)) return "miui";
+  if (/HuaweiBrowser|HBPC/i.test(ua)) return "huawei";
+  if (/VivoBrowser/i.test(ua)) return "vivo";
+  if (/HeyTapBrowser|OppoBrowser/i.test(ua)) return "oppo";
+  if (/Baidu/i.test(ua) && /PaddlePaddle|search/i.test(ua)) return "baidu";
+  if (/Sogou/i.test(ua)) return "sogou";
+  if (/Edg/i.test(ua)) return "edge";
+  if (/Chrome/i.test(ua)) return "chrome";
+  if (/Safari/i.test(ua) && !/Chrome|CriOS/i.test(ua)) return "safari";
+  return "other";
+}
+
 
 // 我的卡筛选
 function setupCards(){
