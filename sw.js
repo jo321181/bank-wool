@@ -1,5 +1,5 @@
 // Service Worker - 缓存核心资源使PWA可安装+离线可用
-const CACHE = "bank-wool-v1";
+const CACHE = "bank-wool-v8";
 const ASSETS = [
   "./",
   "./index.html",
@@ -30,11 +30,15 @@ self.addEventListener("activate", e => {
   self.clients.claim();
 });
 
-// 拦截请求：网络优先，失败回退缓存（offers.json 始终走网络保证最新）
+// 拦截请求：HTML/JS/CSS 始终网络优先（保证用户永远看到最新版）
+// offers.json 也走网络，失败回退缓存
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
-  // offers.json 始终走网络（保证数据最新），网络失败才用缓存
-  if (url.pathname.endsWith("offers.json")) {
+  // 只处理同源 GET 请求
+  if (url.origin !== location.origin || e.request.method !== "GET") return;
+
+  // 静态资源（html/js/css）：网络优先，失败才用缓存
+  if (/\.(html|js|css)$/.test(url.pathname)) {
     e.respondWith(
       fetch(e.request).then(r => {
         const copy = r.clone();
@@ -44,12 +48,12 @@ self.addEventListener("fetch", e => {
     );
     return;
   }
-  // 其他资源：缓存优先，回退网络
+
+  // 其他（图片/json）：缓存优先，回退网络
   e.respondWith(
     caches.match(e.request).then(cached => {
       return cached || fetch(e.request).then(r => {
-        // 缓存新资源
-        if (r.ok && url.origin === location.origin){
+        if (r.ok){
           const copy = r.clone();
           caches.open(CACHE).then(c => c.put(e.request, copy));
         }

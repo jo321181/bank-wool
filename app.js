@@ -1,5 +1,6 @@
 // 前端逻辑：加载 offers.json，按排序/筛选渲染卡片
 // 会员态：localStorage 标记，解锁「区域活动 + 抢券提醒 + 去广告」
+const APP_VERSION = "v8-20260803";
 let DATA = { offers: [] };
 let activeTags = new Set();
 let sortKey = "score";
@@ -50,6 +51,9 @@ function render(){
   const list = document.getElementById("list");
   const empty = document.getElementById("empty");
   document.getElementById("updated").textContent = DATA.updated_at ? "更新于 " + DATA.updated_at : "";
+  // 页脚显示版本号（确认是否更新成功）
+  const verEl = document.getElementById("appver");
+  if (verEl) verEl.textContent = APP_VERSION;
 
   document.getElementById("memberbar").innerHTML = isMember
     ? `<span class="mb on">● 会员已解锁（区域活动+抢券提醒）</span>`

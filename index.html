@@ -87,7 +87,7 @@
 
 <footer class="foot">
   <span id="stat"></span>
-  <span class="hint">数据来自公开网络检索，以银行官方为准</span>
+  <span class="hint">数据来自公开网络检索，以银行官方为准 · <span id="appver"></span></span>
 </footer>
 
 <script src="activate.js"></script>
@@ -96,9 +96,25 @@
 // 注册 Service Worker（PWA一键安装必需）
 if ("serviceWorker" in navigator){
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").then(() => {
-      console.log("SW registered");
+    navigator.serviceWorker.register("/sw.js").then(reg => {
+      // 检测更新：有新版本立即激活
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller){
+            // 有新版本，刷新拿最新
+            window.location.reload();
+          }
+        });
+      });
     }).catch(err => console.log("SW failed:", err));
+
+    // 如果SW已存在但还没接管本页面（首次注册），刷新一次确保最新
+    navigator.serviceWorker.ready.then(reg => {
+      if (!navigator.serviceWorker.controller){
+        window.location.reload();
+      }
+    });
   });
 }
 </script>
